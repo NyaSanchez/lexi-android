@@ -2,6 +2,8 @@ package io.github.nyasanchez.lexi.data.account
 
 import android.app.Activity
 import android.content.Context
+import io.github.nyasanchez.lexi.data.progress.GameRecord
+import io.github.nyasanchez.lexi.data.progress.PracticeSessionStore
 import io.github.nyasanchez.lexi.data.progress.ProgressDao
 import io.github.nyasanchez.lexi.data.progress.ProgressDatabase
 import io.github.nyasanchez.lexi.data.progress.ProgressRepository
@@ -22,6 +24,7 @@ class ProgressSync private constructor(context: Context) {
     val account = AccountRepository(context)
     val repository = ProgressRepository(dao, clock)
     private val cloud = CloudProgress(context, dao)
+    private val sessions = PracticeSessionStore(context)
     private val mutex = Mutex()
     private val mutableStatus = MutableStateFlow(SyncStatus.IDLE)
     val status = mutableStatus.asStateFlow()
@@ -45,6 +48,7 @@ class ProgressSync private constructor(context: Context) {
         val finished = try {
             // Cubre también un cierre de la app justo después de iniciar sesión.
             dao.assignGuestGames(owner)
+            sessions.move(from = GameRecord.GUEST, to = owner)
             withTimeoutOrNull(TIMEOUT_MILLIS) { cloud.sync(owner); true } ?: false
         } catch (cancelled: CancellationException) {
             mutableStatus.value = SyncStatus.WAITING
@@ -69,6 +73,7 @@ class ProgressSync private constructor(context: Context) {
             }
             check(deleted == true) { "No se pudo borrar la cuenta a tiempo." }
             dao.releaseGames(owner)
+            sessions.move(from = owner, to = GameRecord.GUEST)
             mutableStatus.value = SyncStatus.IDLE
         }
     }

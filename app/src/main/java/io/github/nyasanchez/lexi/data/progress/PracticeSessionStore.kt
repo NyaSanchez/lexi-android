@@ -14,8 +14,11 @@ class PracticeSessionStore(context: Context) {
          * Clave de guardado de un modo y un nivel. El nivel Básico conserva la clave que ya se usaba
          * antes de que existieran los niveles, para no perder el avance de quien ya estaba practicando.
          */
-        fun key(modeId: String, level: VocabularyLevel): String =
-            if (level == VocabularyLevel.BASIC) modeId else "$modeId.${level.name.lowercase()}"
+        fun key(modeId: String, level: VocabularyLevel, owner: String = GameRecord.GUEST): String =
+            prefix(owner) + if (level == VocabularyLevel.BASIC) modeId else "$modeId.${level.name.lowercase()}"
+
+        // Quien juega sin cuenta conserva las claves anteriores; cada cuenta tiene las suyas.
+        private fun prefix(owner: String): String = if (owner == GameRecord.GUEST) "" else "$owner/"
     }
 
     private val prefs = context.applicationContext
@@ -52,5 +55,28 @@ class PracticeSessionStore(context: Context) {
             .putLong("$modeId.completedAt", session.completedAt)
             .putString("$modeId.zone", session.zoneId)
             .apply()
+    }
+
+    /**
+     * Pasa las palabras a medias de un dueño a otro, igual que sus partidas al iniciar sesión o borrar la cuenta.
+     * Si el destino ya tiene una palabra en ese modo y nivel, conserva la suya.
+     */
+    fun move(from: String, to: String) {
+        val source = prefix(from)
+        val saved = prefs.all
+        val own = saved.filterKeys { if (from == GameRecord.GUEST) '/' !in it else it.startsWith(source) }
+        if (own.isEmpty()) return
+        val edit = prefs.edit()
+        own.forEach { (key, value) ->
+            val name = key.removePrefix(source)
+            if ("${prefix(to)}${name.substringBeforeLast('.')}.entry" !in saved) {
+                when (value) {
+                    is String -> edit.putString(prefix(to) + name, value)
+                    is Long -> edit.putLong(prefix(to) + name, value)
+                }
+            }
+            edit.remove(key)
+        }
+        edit.apply()
     }
 }

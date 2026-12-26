@@ -13,6 +13,7 @@ class ProgressRepository(private val dao: ProgressDao, private val clock: Server
     fun observeWinningDays(owner: String): Flow<List<String>> = dao.observeWinningDays(owner)
     fun observePendingDays(owner: String): Flow<Int> = dao.observePendingDays(owner)
     fun observeWonEntries(owner: String): Flow<List<WonEntry>> = dao.observeWonEntries(owner)
+    fun observePlayedEntries(owner: String): Flow<List<PlayedEntry>> = dao.observePlayedEntries(owner)
     fun observeReviewEntries(owner: String): Flow<List<ReviewEntry>> = dao.observeReviewEntries(owner)
 
     /** Guarda la partida siempre, con o sin Internet. El día de la racha nunca sale de la fecha del teléfono. */

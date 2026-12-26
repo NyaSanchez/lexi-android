@@ -88,6 +88,17 @@ interface ProgressDao {
     )
     fun observeWonEntries(owner: String): Flow<List<WonEntry>>
 
+    /** Palabras jugadas en cada modo; de aquí sale la palabra en la que continúa la práctica. */
+    @Query(
+        """
+        SELECT entryId, answerLanguage, MAX(won) AS won
+        FROM completed_games INNER JOIN game_records USING (sessionId)
+        WHERE ownerId = :owner
+        GROUP BY entryId, answerLanguage
+    """
+    )
+    fun observePlayedEntries(owner: String): Flow<List<PlayedEntry>>
+
     /**
      * Palabras que se perdieron y todavía no se han acertado en ese mismo modo, las perdidas más recientes primero.
      * En cuanto se acierta la palabra (en Repaso o en la práctica normal) deja de aparecer.

@@ -17,6 +17,7 @@ import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLanguage
 import io.github.nyasanchez.lexi.domain.level.LevelRules
 import io.github.nyasanchez.lexi.domain.level.LevelStatus
+import io.github.nyasanchez.lexi.domain.practice.PracticeHistory
 import io.github.nyasanchez.lexi.domain.review.ReviewItem
 import io.github.nyasanchez.lexi.domain.review.ReviewRules
 import io.github.nyasanchez.lexi.domain.streak.StreakRules
@@ -97,6 +98,11 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
      */
     val review: StateFlow<List<ReviewItem>?> = owner.flatMapLatest { repository.observeReviewEntries(it) }
         .map { ReviewRules.items(catalog, it) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    /** Palabras ya jugadas por la cuenta actual, para continuar la práctica. Vale null mientras se lee la base de datos. */
+    val history: StateFlow<PracticeHistory?> = owner
+        .flatMapLatest { id -> repository.observePlayedEntries(id).map { PracticeHistory.from(id, it) } }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /** Solo usa días heredados o confirmados por el servidor; nunca la fecha del teléfono al jugar. */

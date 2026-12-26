@@ -8,6 +8,16 @@
 - **Las rachas anteriores** a esta versión se conservan con la fecha que ya tenían (`LEGACY`).
 - **El día cambia** a medianoche de la Ciudad de México para todas las personas.
 
+## En qué palabra continúa la práctica
+
+La posición no se guarda en la nube: se calcula con las partidas de la cuenta (`PracticeOrder`), por separado en cada modo y nivel.
+
+1. Si hay una palabra a medias en este teléfono, se retoma con sus intentos.
+2. Si no, se abre la primera palabra sin jugar. **Siguiente palabra** también omite las ya jugadas; las perdidas quedan en Repaso.
+3. Cuando ya se jugaron todas, se ofrecen las que faltan por acertar. Con el nivel completo se repiten en orden.
+
+Los intentos de una palabra sin terminar se quedan en el teléfono, separados por cuenta, y no pasan a otro dispositivo.
+
 ## Cómo se verifica el día
 
 1. Al abrir la app o recuperar la conexión, `ServerClock` pide la hora a un servidor de Google por HTTPS.
@@ -49,11 +59,13 @@ Sin `app/google-services.json` la app compila y funciona, pero no muestra el ini
 2. Con Internet, acertar una palabra y cambiar la fecha del teléfono a mañana. Al acertar otra, la racha no debe aumentar.
 3. En modo avión, reiniciar el teléfono y acertar: aparece el aviso de día por confirmar. Al conectarse, el día se confirma.
 4. Iniciar sesión, desinstalar, reinstalar e iniciar sesión otra vez: el progreso debe volver.
-5. Eliminar la cuenta: en Firestore no deben quedar documentos en `users/{cuenta}/games`.
+5. Jugar seis palabras seguidas, cerrar sesión, volver a entrar y pulsar **Empezar**: debe abrirse la palabra 7.
+6. Eliminar la cuenta: en Firestore no deben quedar documentos en `users/{cuenta}/games`.
 
 ## Código
 
 - `domain/time/TrustedTime.kt`, `domain/streak/StreakRules.kt`: cálculo del día y de la racha, con pruebas unitarias.
+- `domain/practice/PracticeOrder.kt`: palabra en la que continúa la práctica, con pruebas unitarias.
 - `data/time/ServerClock.kt`: hora del servidor.
 - `data/account/`: sesión, copia en la nube y coordinación.
 - `data/progress/GameRecord.kt`: dueño, día verificado y estado de subida de cada partida (base de datos versión 2).

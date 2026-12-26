@@ -69,6 +69,7 @@ fun LexiApp() {
         progressModel.refresh()
         onPauseOrDispose { }
     }
+    val history by progressModel.history.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: MainDestination.HOME.route
@@ -208,10 +209,14 @@ fun LexiApp() {
                 val level = VocabularyLevel.entries
                     .firstOrNull { it.name == entry.arguments?.getString("level") } ?: VocabularyLevel.BASIC
                 val practiceMode = PracticeMode.fromId(entry.arguments?.getString("mode"))
+                // La palabra inicial depende del historial: se espera a leerlo, normalmente un instante.
+                val practiceHistory = history ?: return@composable
                 PracticeScreen(
                     mode = practiceMode,
                     level = level,
                     levels = levelStatuses?.get(practiceMode.answerLanguage).orEmpty(),
+                    owner = practiceHistory.owner,
+                    words = practiceHistory.wordsFor(practiceMode.answerLanguage),
                     onGoBack = { navController.popBackStack() },
                     saveState = currentSave,
                     onSave = progressModel::save,
