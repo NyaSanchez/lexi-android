@@ -3,7 +3,6 @@ package io.github.nyasanchez.lexi.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -12,6 +11,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,9 +38,7 @@ internal fun AccountCard(
     state: AccountUiState,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
-    onDeleteAccount: () -> Unit,
 ) {
-    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val user = state.user
     Surface(shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -93,15 +92,41 @@ internal fun AccountCard(
                     Text(stringResource(R.string.account_sign_in), fontWeight = FontWeight.Bold)
                 }
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onSignOut, enabled = !state.working) {
-                        Text(stringResource(R.string.account_sign_out))
-                    }
-                    TextButton(onClick = { confirmDelete = true }, enabled = !state.working) {
-                        Text(stringResource(R.string.account_delete), color = MaterialTheme.colorScheme.error)
-                    }
+                OutlinedButton(
+                    onClick = onSignOut,
+                    enabled = !state.working,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(stringResource(R.string.account_sign_out), fontWeight = FontWeight.Bold)
                 }
             }
+        }
+    }
+}
+
+/** Va al final de Progreso, lejos de Cerrar sesión, para no pulsarlo por error. Siempre pide confirmación. */
+@Composable
+internal fun DeleteAccountAction(state: AccountUiState, onDeleteAccount: () -> Unit) {
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    // El avance y el error se repiten aquí porque la tarjeta de la cuenta queda fuera de la vista.
+    var requested by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (requested && state.working) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (requested && state.failed) {
+            Text(
+                stringResource(R.string.account_error),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        TextButton(onClick = { confirmDelete = true }, enabled = !state.working) {
+            Text(
+                stringResource(R.string.account_delete),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
     if (confirmDelete) {
@@ -110,7 +135,7 @@ internal fun AccountCard(
             title = { Text(stringResource(R.string.account_delete_title)) },
             text = { Text(stringResource(R.string.account_delete_description)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDeleteAccount() }) {
+                TextButton(onClick = { confirmDelete = false; requested = true; onDeleteAccount() }) {
                     Text(stringResource(R.string.account_delete_confirm), color = MaterialTheme.colorScheme.error)
                 }
             },

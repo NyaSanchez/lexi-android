@@ -67,7 +67,7 @@ fun ProgressScreen(
                 }
             }
             if (account.available) {
-                item { AccountCard(account, onSignIn, onSignOut, onDeleteAccount) }
+                item { AccountCard(account, onSignIn, onSignOut) }
             }
             when (state) {
                 ProgressUiState.Loading -> item {
@@ -103,6 +103,9 @@ fun ProgressScreen(
                 Button(onClick = onGoHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.choose_practice))
                 }
+            }
+            if (account.user != null) {
+                item { DeleteAccountAction(account, onDeleteAccount) }
             }
         }
     }
