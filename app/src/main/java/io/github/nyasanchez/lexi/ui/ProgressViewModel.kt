@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 
@@ -45,10 +44,14 @@ sealed interface ProgressUiState {
 }
 
 enum class SaveStatus { IDLE, SAVING, SAVED, ERROR }
-/** Cuenta que se muestra en Progreso. `available` es false si la compilación no incluye Firebase. */
+/**
+ * Cuenta que se muestra en Progreso. `available` es false si la compilación no incluye Firebase.
+ * `signedOut` indica que se cerró la sesión y sigue visible el progreso de la última cuenta.
+ */
 data class AccountUiState(
     val available: Boolean = false,
     val user: AccountUser? = null,
+    val signedOut: Boolean = false,
     val sync: SyncStatus = SyncStatus.IDLE,
     val working: Boolean = false,
     val failed: Boolean = false,
@@ -62,8 +65,8 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
     private val sync = ProgressSync.get(application)
     private val repository = sync.repository
 
-    /** La cuenta con sesión iniciada; sin sesión, el progreso local de quien juega sin cuenta. */
-    private val owner = sync.account.user.map { it?.id ?: GameRecord.GUEST }.distinctUntilChanged()
+    /** La cuenta con sesión iniciada; sin sesión, la última que se usó en este teléfono. */
+    private val owner = sync.owner
 
     /** Cambia al volver a la app o al recibir la hora del servidor, para recalcular qué día es hoy. */
     private val today = MutableStateFlow(currentDay())
@@ -114,8 +117,10 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
         .stateIn(viewModelScope, SharingStarted.Lazily, StreakState(0, false))
 
     private val accountAction = MutableStateFlow(AccountUiState(available = sync.account.available))
-    val account: StateFlow<AccountUiState> = combine(accountAction, sync.account.user, sync.status) { action, user, status ->
-        action.copy(user = user, sync = status)
+    val account: StateFlow<AccountUiState> = combine(
+        accountAction, sync.account.user, sync.status, sync.lastOwner,
+    ) { action, user, status, last ->
+        action.copy(user = user, sync = status, signedOut = user == null && last != GameRecord.GUEST)
     }.stateIn(viewModelScope, SharingStarted.Lazily, accountAction.value)
 
     private val connectivity = application.getSystemService(ConnectivityManager::class.java)
@@ -152,7 +157,7 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
         refresh()
     }
 
-    fun signOut() = runAccountAction { sync.account.signOut() }
+    fun signOut() = runAccountAction { sync.signOut() }
 
     fun deleteAccount(activity: Activity) = runAccountAction { sync.deleteAccount(activity) }
 
@@ -194,7 +199,7 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
         mutableSave.value = SaveUiState(game.sessionId, SaveStatus.SAVING)
         viewModelScope.launch {
             try {
-                repository.save(game, sync.account.user.value?.id ?: GameRecord.GUEST)
+                repository.save(game, sync.currentOwner())
                 mutableSave.value = SaveUiState(game.sessionId, SaveStatus.SAVED)
                 refresh()
             } catch (cancelled: CancellationException) {

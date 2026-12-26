@@ -135,6 +135,8 @@
     <string name="streak_pending">Conéctate a Internet para confirmar el día en tu racha.</string>
     <string name="account_title">Guarda tu progreso</string>
     <string name="account_description">Inicia sesión para guardar tu progreso en la nube y recuperarlo en otro teléfono. El progreso de este teléfono pasará a tu cuenta.</string>
+    <string name="account_signed_out_title">Sesión cerrada</string>
+    <string name="account_signed_out_description">Tu progreso sigue en este teléfono. Vuelve a entrar con la misma cuenta para subir lo que juegues. Si entras con otra cuenta, verás solo su progreso.</string>
     <string name="account_sign_in">Continuar con Google</string>
     <string name="account_signed_in">Tu cuenta</string>
     <string name="account_syncing">Sincronizando…</string>

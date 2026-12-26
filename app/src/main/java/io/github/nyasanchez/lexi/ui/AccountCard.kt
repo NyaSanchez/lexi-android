@@ -44,13 +44,19 @@ internal fun AccountCard(
     Surface(shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                stringResource(if (user == null) R.string.account_title else R.string.account_signed_in),
+                stringResource(
+                    when {
+                        user != null -> R.string.account_signed_in
+                        state.signedOut -> R.string.account_signed_out_title
+                        else -> R.string.account_title
+                    },
+                ),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
             if (user == null) {
-                Text(stringResource(R.string.account_description), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(if (state.signedOut) R.string.account_signed_out_description else R.string.account_description), style = MaterialTheme.typography.bodyMedium)
             } else {
                 Text(user.name.ifBlank { user.email }, style = MaterialTheme.typography.titleMedium)
                 if (user.name.isNotBlank()) {

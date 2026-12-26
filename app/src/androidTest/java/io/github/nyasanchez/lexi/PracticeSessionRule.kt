@@ -16,20 +16,24 @@ class PracticeSessionRule : ExternalResource() {
     private val preferences get() = context.getSharedPreferences("lexi-practice-session", Context.MODE_PRIVATE)
     private val database get() = ProgressDatabase.get(context).openHelper.writableDatabase
     private var original: Map<String, *>? = null
+    private var owner = ""
 
     override fun before() {
         // Con una cuenta abierta, las partidas de prueba se subirían a la nube.
-        assumeTrue("Cierra la sesión de Google antes de estas pruebas.", ProgressSync.get(context).account.user.value == null)
+        val sync = ProgressSync.get(context)
+        assumeTrue("Cierra la sesión de Google antes de estas pruebas.", sync.account.user.value == null)
+        // Tras cerrar sesión, el progreso visible sigue siendo el de la última cuenta.
+        owner = sync.currentOwner()
         original = preferences.all.toMap()
         check(preferences.edit().clear().commit())
-        database.execSQL("UPDATE game_records SET ownerId = '$HIDDEN' WHERE ownerId = ''")
+        database.execSQL("UPDATE game_records SET ownerId = '$HIDDEN' WHERE ownerId = '$owner'")
     }
 
     override fun after() {
         val saved = original ?: return
-        database.execSQL("DELETE FROM completed_games WHERE sessionId IN (SELECT sessionId FROM game_records WHERE ownerId = '')")
-        database.execSQL("DELETE FROM game_records WHERE ownerId = ''")
-        database.execSQL("UPDATE game_records SET ownerId = '' WHERE ownerId = '$HIDDEN'")
+        database.execSQL("DELETE FROM completed_games WHERE sessionId IN (SELECT sessionId FROM game_records WHERE ownerId = '$owner')")
+        database.execSQL("DELETE FROM game_records WHERE ownerId = '$owner'")
+        database.execSQL("UPDATE game_records SET ownerId = '$owner' WHERE ownerId = '$HIDDEN'")
         val edit = preferences.edit().clear()
         saved.forEach { (key, value) ->
             when (value) {

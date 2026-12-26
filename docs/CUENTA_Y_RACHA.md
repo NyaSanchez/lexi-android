@@ -3,7 +3,9 @@
 ## Cómo se comporta
 
 - **Sin cuenta** se juega igual que antes. El progreso se queda en el teléfono y la racha también usa la hora del servidor.
-- **Con cuenta de Google**, el progreso del teléfono pasa a la cuenta, se guarda en la nube y se recupera en otros teléfonos. Al cerrar sesión, el progreso deja de mostrarse hasta volver a entrar.
+- **Con cuenta de Google**, el progreso del teléfono pasa a la cuenta, se guarda en la nube y se recupera en otros teléfonos.
+- **Al cerrar sesión**, el progreso sigue visible y se puede continuar. Lo que se juegue se guarda para esa cuenta y se sube cuando vuelva a entrar.
+- **Si entra otra cuenta** en el mismo teléfono, ve solo su progreso. Lo jugado antes del primer inicio de sesión pasa a la primera cuenta que entre.
 - **Sin Internet** las partidas se guardan en el teléfono y se sincronizan al volver la conexión.
 - **Las rachas anteriores** a esta versión se conservan con la fecha que ya tenían (`LEGACY`).
 - **El día cambia** a medianoche de la Ciudad de México para todas las personas.
@@ -60,7 +62,9 @@ Sin `app/google-services.json` la app compila y funciona, pero no muestra el ini
 3. En modo avión, reiniciar el teléfono y acertar: aparece el aviso de día por confirmar. Al conectarse, el día se confirma.
 4. Iniciar sesión, desinstalar, reinstalar e iniciar sesión otra vez: el progreso debe volver.
 5. Jugar seis palabras seguidas, cerrar sesión, volver a entrar y pulsar **Empezar**: debe abrirse la palabra 7.
-6. Eliminar la cuenta: en Firestore no deben quedar documentos en `users/{cuenta}/games`.
+6. Cerrar sesión: palabras, niveles, racha e historial no deben cambiar. Jugar una palabra, volver a entrar y comprobar que se sube a esa cuenta.
+7. Entrar con otra cuenta: debe verse solo su progreso. Al volver a la primera, debe reaparecer el suyo.
+8. Eliminar la cuenta: en Firestore no deben quedar documentos en `users/{cuenta}/games`.
 
 ## Código
 
