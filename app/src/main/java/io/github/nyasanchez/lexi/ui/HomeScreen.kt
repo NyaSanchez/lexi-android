@@ -62,6 +62,7 @@ fun HomeScreen(
     onModeSelected: (PracticeMode) -> Unit,
     onLevelSelected: (VocabularyLevel) -> Unit,
     onStart: () -> Unit,
+    streakPending: Boolean = false,
 ) {
     // 1. Variable local para saber si el usuario ya cerró el tutorial hoy
     var hasDismissedTutorial by rememberSaveable { mutableStateOf(false) }
@@ -99,7 +100,7 @@ fun HomeScreen(
             if (showUpdateNotice) {
                 UpdateNoticeDialog(onDismiss = { showUpdateNotice = false })
             }
-            DailyGoalCard(streak = streak, completedToday = completedToday)
+            DailyGoalCard(streak = streak, completedToday = completedToday, pending = streakPending)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = stringResource(R.string.practice_mode_title),
@@ -158,7 +159,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun DailyGoalCard(streak : Int, completedToday: Boolean) {
+private fun DailyGoalCard(streak : Int, completedToday: Boolean, pending: Boolean) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -174,11 +175,13 @@ private fun DailyGoalCard(streak : Int, completedToday: Boolean) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.daily_practice_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 val streakText = when {
+                    pending && !completedToday -> stringResource(R.string.streak_pending_title)
                     completedToday && streak > 0 -> stringResource(R.string.daily_streak, streak)
                     !completedToday && streak > 0 -> "¡Racha en riesgo! " + stringResource(R.string.daily_goal)
                     else -> stringResource(R.string.daily_goal)
                 }
                 Text(streakText, style = MaterialTheme.typography.bodyMedium)
+                if (pending) Text(stringResource(R.string.streak_pending), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

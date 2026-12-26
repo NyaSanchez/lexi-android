@@ -30,6 +30,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.activity.compose.LocalActivity
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.nyasanchez.lexi.R
@@ -61,6 +63,12 @@ fun LexiApp() {
     val currentStreakState by progressModel.streak.collectAsStateWithLifecycle()
     val levelStatuses by progressModel.levels.collectAsStateWithLifecycle()
     val reviewItems by progressModel.review.collectAsStateWithLifecycle()
+    val account by progressModel.account.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current
+    LifecycleResumeEffect(progressModel) {
+        progressModel.refresh()
+        onPauseOrDispose { }
+    }
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: MainDestination.HOME.route
@@ -126,6 +134,7 @@ fun LexiApp() {
                     levels = levels,
                     streak = currentStreakState.count,
                     completedToday = currentStreakState.completedToday,
+                    streakPending = currentStreakState.pending,
                     onModeSelected = { selectedModeId = it.id },
                     onLevelSelected = { selectedLevelName = it.name },
                     onStart = {
@@ -145,7 +154,16 @@ fun LexiApp() {
                 )
             }
             composable(MainDestination.PROGRESS.route) {
-                ProgressScreen(state = progress, streak = currentStreakState.count, onRetry = progressModel::reload, onGoHome = ::goHome)
+                ProgressScreen(
+                    state = progress,
+                    streak = currentStreakState.count,
+                    onRetry = progressModel::reload,
+                    onGoHome = ::goHome,
+                    account = account,
+                    onSignIn = { activity?.let(progressModel::signIn) },
+                    onSignOut = progressModel::signOut,
+                    onDeleteAccount = { activity?.let(progressModel::deleteAccount) },
+                )
             }
             composable(MainDestination.CONTRIBUTORS.route) {
                 ContributorsScreen()

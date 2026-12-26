@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada cuenta lee y escribe solo sus partidas. Todo lo que no aparece aquí queda prohibido.
+    match /users/{userId}/games/{gameId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidGame(request.resource.data);
+      // Solo permite repetir una subida interrumpida: ningún dato de la partida puede cambiar.
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['syncedAt'])
+        && request.resource.data.syncedAt == request.time;
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidGame(game) {
+      return game.keys().hasOnly(['entryId', 'answerLanguage', 'answer', 'translation', 'won', 'attempts',
+          'completedAt', 'localDate', 'zoneId', 'streakDay', 'dayStatus', 'syncedAt'])
+        && game.syncedAt == request.time
+        && isText(game.entryId) && isText(game.answer) && isText(game.translation)
+        && isText(game.localDate) && isText(game.zoneId)
+        && game.answerLanguage in ['SPANISH', 'ENGLISH']
+        && game.won is bool
+        && game.attempts is int && game.attempts >= 1 && game.attempts <= 6
+        && (game.won || game.attempts == 6)
+        && game.completedAt is int && game.completedAt >= 0
+        && isValidDay(game);
+    }
+
+    function isText(value) {
+      return value is string && value.size() > 0 && value.size() <= 100;
+    }
+
+    // Hoy en la Ciudad de México (UTC-6 todo el año), según el reloj del servidor.
+    function today() {
+      return (request.time - duration.value(6, 'h')).date();
+    }
+
+    function dateOf(day) {
+      return timestamp.date(int(day.split('-')[0]), int(day.split('-')[1]), int(day.split('-')[2]));
+    }
+
+    function isValidDay(game) {
+      return (game.dayStatus == 'NONE' && game.streakDay == null)
+        || (game.dayStatus in ['VERIFIED', 'LEGACY']
+          && game.streakDay is string && game.streakDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && dateOf(game.streakDay) <= today()
+          // Un día verificado puede subirse tarde si se jugó sin conexión, hasta 30 días después.
+          && (game.dayStatus == 'LEGACY' || dateOf(game.streakDay) >= today() - duration.value(30, 'd')));
+    }
+  }
+}

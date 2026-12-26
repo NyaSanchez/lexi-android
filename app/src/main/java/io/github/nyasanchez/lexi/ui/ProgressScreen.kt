@@ -43,7 +43,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 
 @Composable
-fun ProgressScreen(state: ProgressUiState, streak: Int, onRetry: () -> Unit, onGoHome: () -> Unit) {
+fun ProgressScreen(
+    state: ProgressUiState,
+    streak: Int,
+    onRetry: () -> Unit,
+    onGoHome: () -> Unit,
+    account: AccountUiState = AccountUiState(),
+    onSignIn: () -> Unit = {},
+    onSignOut: () -> Unit = {},
+    onDeleteAccount: () -> Unit = {},
+) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier.widthIn(max = 560.dp).fillMaxSize(),
@@ -56,6 +65,9 @@ fun ProgressScreen(state: ProgressUiState, streak: Int, onRetry: () -> Unit, onG
                     Text(stringResource(R.string.progress_title), style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
                 }
+            }
+            if (account.available) {
+                item { AccountCard(account, onSignIn, onSignOut, onDeleteAccount) }
             }
             when (state) {
                 ProgressUiState.Loading -> item {

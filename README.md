@@ -110,6 +110,7 @@ AGP 9 incorpora el soporte de Kotlin. Las dependencias se centralizan en `gradle
 - [Partida en el teléfono](docs/PARTIDA.md): tablero, teclado y recuperación del estado.
 - [Resultado y aprendizaje](docs/RESULTADO_APRENDIZAJE.md): ejemplos bilingües y revisión de intentos.
 - [Guardado de progreso](docs/GUARDADO_PROGRESO.md): persistencia, contadores, errores y comprobación del avance actual.
+- [Cuenta y racha verificada](docs/CUENTA_Y_RACHA.md): inicio de sesión con Google, sincronización, hora del servidor y configuración de Firebase.
 - [Repaso](docs/REPASO.md): palabras perdidas, reintento y cómo cuentan para el nivel.
 
 ## Referencia de diseño
