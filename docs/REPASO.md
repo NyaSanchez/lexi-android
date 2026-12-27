@@ -7,6 +7,8 @@ Repaso reúne las palabras en las que se agotaron los seis intentos y permite vo
 Una palabra está pendiente en un modo cuando se perdió al menos una vez en ese modo y **nunca se ha acertado en ese mismo modo**. Los dos modos son independientes, igual que el avance de los niveles: perder CASA (respuesta en español) no afecta a HOUSE (respuesta en inglés).
 
 - Abandonar una partida a medias no cuenta como pérdida: la palabra no entra en Repaso.
+- Las palabras perdidas en el [Reto diario](RETO_DIARIO.md) no entran en Repaso.
+- Las [pistas](PISTAS.md) no están disponibles en los reintentos.
 - La lista se ordena con las pérdidas más recientes primero.
 - Cada tarjeta muestra la definición, el modo, el nivel con su subnivel CEFR y la longitud. **Nunca muestra la respuesta**; se revela al terminar el reintento.
 
@@ -26,7 +28,7 @@ Rutas desde `app/src/main/java/io/github/nyasanchez/lexi/`:
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `data/progress/ProgressDao.kt` | Consulta `observeReviewEntries()`: agrupa por palabra y modo y conserva los grupos sin victorias. No cambia el esquema de Room, por lo que no hay migración. |
+| `data/progress/ProgressDao.kt` | Consulta `observeReviewEntries()`: agrupa por palabra y modo y conserva los grupos sin victorias. |
 | `data/progress/SavedGame.kt` | `ReviewEntry`, la fila que devuelve la consulta. |
 | `domain/review/ReviewRules.kt` | Convierte las filas en `ReviewItem` con el catálogo, descarta palabras que ya no existen y ordena. Sin dependencias de Android. |
 | `ui/ProgressViewModel.kt` | Expone `review`, calculado desde la misma base que `levels`. |
@@ -34,7 +36,7 @@ Rutas desde `app/src/main/java/io/github/nyasanchez/lexi/`:
 | `ui/ReviewPracticeScreen.kt` | Reintento de una palabra; reutiliza `PracticeContent` y la pantalla de resultado. |
 | `ui/LexiApp.kt` | Ruta `review/{mode}/{entryId}`, fuera de la barra inferior. |
 
-`PracticeContent` y `PracticeResultScreen` ahora aceptan una posición opcional y un texto configurable para el botón de volver, necesarios porque el reintento no tiene «Palabra n de N» ni vuelve a Inicio.
+Un reintento no muestra «Palabra n de N» y vuelve a Repaso, no a Inicio.
 
 ## Comprobación
 
@@ -58,6 +60,5 @@ Recorrido manual:
 
 ## Pendiente de decidir
 
-- Si un acierto en Repaso debe contar para la racha y la meta diaria o solo para el nivel. Hoy cuenta para ambos porque es una partida ganada más.
-- Si la pantalla de resultado de un reintento debe ofrecer, como la práctica normal, pasar de nivel al alcanzar la meta del 70 %.
-- Si la lista debe agruparse por modo o nivel cuando haya muchas palabras pendientes.
+- Si el resultado de un reintento debe ofrecer pasar de nivel al alcanzar la meta del 70 %, como la práctica normal.
+- Si la lista debe agruparse por modo o nivel cuando haya muchas palabras.

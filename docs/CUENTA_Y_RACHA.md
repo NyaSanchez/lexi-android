@@ -45,17 +45,13 @@ Sin `app/google-services.json` la app compila y funciona, pero no muestra el ini
 
 1. En [Firebase](https://console.firebase.google.com), crear el proyecto `Lexi`. No hace falta Google Analytics.
 2. Añadir una app de Android con el paquete `io.github.nyasanchez.lexi`.
-3. Registrar la huella **SHA-1** de cada computadora que compile (`.\gradlew.bat :app:signingReport`, variante `debug`) y la de **Play Console > Firma de aplicaciones**, necesaria para la versión instalada desde Google Play.
+3. Registrar la huella **SHA-1** de cada computadora que compile (`.\gradlew.bat :app:signingReport`, variante `debug`) y las de **todos** los certificados de firma de la app que muestre Play Console, clásicos y poscuántico. Sin ellas el inicio de sesión falla en la versión de Google Play.
 4. En **Authentication > Sign-in method**, activar **Google**.
 5. En **Firestore Database**, crear la base en **modo de producción**.
 6. En **Firestore > Reglas**, pegar el contenido de `firebase/firestore.rules` y publicar.
 7. Descargar `google-services.json` **después** de los pasos 3 y 4, y colocarlo en `app/`.
 
-## Antes de publicar en Google Play
-
-- Poner el correo de contacto en `docs/eliminar-cuenta.html` y publicar la página.
-- Actualizar en Play Console la seguridad de los datos, la política de privacidad y el enlace para eliminar cuentas.
-- Subir `versionCode`.
+El archivo `google-services.json` no se versiona. Los pasos para publicar están en la [guía del equipo](GUIA_EQUIPO.md#4-publicar-en-google-play).
 
 ## Comprobación manual
 

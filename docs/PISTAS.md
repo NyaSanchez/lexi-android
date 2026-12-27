@@ -33,10 +33,9 @@ No se guarda un saldo. `HintRules.balance` recorre el historial en orden, suma l
 
 Las pistas de una palabra sin terminar se guardan en el teléfono junto con sus intentos: salir de la partida no las devuelve.
 
-## Antes de publicar
+## Requisitos
 
-1. **Publicar `firebase/firestore.rules`** en Firestore > Reglas. Con las reglas anteriores, una partida con pistas no se puede subir y la sincronización se detiene. Las versiones anteriores de la app siguen funcionando con las reglas nuevas.
-2. Incluir en el commit `app/schemas/…/3.json`, que se genera al compilar.
+`firebase/firestore.rules` debe estar publicado en Firestore > Reglas. Con las reglas anteriores, una partida con pistas no se puede subir y la sincronización se detiene. Las versiones anteriores de la app siguen funcionando con las reglas nuevas.
 
 La base de datos pasa a la **versión 3** (`MIGRATION_2_3`): añade la columna `hintsSpent` con valor 0 y conserva todo lo demás.
 

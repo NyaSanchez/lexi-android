@@ -11,6 +11,7 @@ Una palabra por día, igual para todas las personas, con seis intentos.
 - Se juega una vez por día. Salir a medias conserva los intentos en ese teléfono.
 - Si se abre antes de medianoche y se termina después, se resuelve la palabra que se abrió; la racha cuenta el día del acierto.
 - Cuenta para la racha y el historial, no para los niveles. Una palabra perdida no pasa a Repaso. Un día sin jugar no se recupera.
+- No se pueden usar [pistas](PISTAS.md), para que sea igual para todos. Terminarlo da 1 pista, y 1 más si se acierta.
 - **Retar a un amigo** comparte el resultado y la pista del día (definición, número de letras e idioma), nunca la palabra.
 
 Con cuenta de Google, el resultado se sincroniza y el reto no se repite en otro teléfono. Ahí se muestran la solución y el número de intentos, sin el tablero, porque las letras escritas no se suben.
@@ -21,12 +22,11 @@ Con cuenta de Google, el resultado se sincroniza y el reto no se repite en otro 
 
 La partida se guarda con el identificador `daily-AAAA-MM-DD-<uuid>`. Así se sabe si ese día ya se jugó sin cambiar la base de datos ni las reglas de Firebase.
 
-## Antes de publicar
+## Qué no se puede cambiar
 
-1. Revisar las palabras, definiciones y ejemplos de `DailyVocabulary.kt`.
-2. Cambiar `START` en `DailyChallenge.kt` al **lunes de la semana de publicación**.
+El reto empezó el **lunes 21 de diciembre de 2026** (`START`) y se incluye desde la versión 0.3.0.
 
-**Después de publicar no se debe cambiar `START` ni el orden de las palabras**: dos versiones de la app mostrarían retos distintos el mismo día. Sí se pueden corregir definiciones y ejemplos. Para ampliar el banco, añadir semanas completas al final antes de que termine la vuelta y conservar un total impar.
+**No se debe cambiar `START` ni el orden de las palabras**: dos versiones de la app mostrarían retos distintos el mismo día. Sí se pueden corregir definiciones y ejemplos. Para ampliar el banco, añadir semanas completas al final antes de que termine la vuelta y conservar un total impar.
 
 ## Límites
 
