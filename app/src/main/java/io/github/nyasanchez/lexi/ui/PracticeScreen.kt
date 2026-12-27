@@ -85,8 +85,10 @@ fun PracticeScreen(
     onSave: (SavedGame) -> Unit,
     onSwitchLevel: (VocabularyLevel) -> Unit,
 ) {
-    // Solo las palabras del nivel elegido, en orden: primero el subnivel más sencillo (A1, B1, C1).
-    val entries = remember(level) { LocalVocabularyRepository().all(level) }
+    // Solo las palabras del nivel elegido, en el orden de este modo: primero el subnivel más sencillo (A1, B1, C1).
+    val entries = remember(mode, level) {
+        PracticeOrder.forMode(LocalVocabularyRepository().all(level), mode.answerLanguage)
+    }
     if (entries.isEmpty()) {
         PracticeEmptyScreen(mode, onGoBack)
         return
@@ -128,6 +130,8 @@ fun PracticeScreen(
         runCatching { WordGame.restore(exercise, attempts) }.getOrElse { WordGame(exercise) }
     }
     val state = game.state
+    // Se decide al abrir la palabra: al terminarla ya aparece como jugada.
+    val repeating = rememberSaveable(mode.id, entry.id) { entry.id in words.played }
     val sessionId = rememberSaveable(mode.id, entry.id) {
         saved()?.sessionId ?: UUID.randomUUID().toString()
     }
@@ -179,7 +183,7 @@ fun PracticeScreen(
         level = level,
         cefr = entry.cefr,
         state = state,
-        position = entries.indexOf(entry) + 1,
+        position = PracticeOrder.position(entry.id, entryIds, words, repeating),
         total = entries.size,
         input = input,
         error = errorName?.takeIf { rejectedDraft == input.text.toString() }?.let { GuessError.valueOf(it) },

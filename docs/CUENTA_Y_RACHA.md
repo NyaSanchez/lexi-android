@@ -16,7 +16,9 @@ La posición no se guarda en la nube: se calcula con las partidas de la cuenta (
 
 1. Si hay una palabra a medias en este teléfono, se retoma con sus intentos.
 2. Si no, se abre la primera palabra sin jugar. **Siguiente palabra** también omite las ya jugadas; las perdidas quedan en Repaso.
-3. Cuando ya se jugaron todas, se ofrecen las que faltan por acertar. Con el nivel completo se repiten en orden.
+3. Cuando ya se jugaron todas, se ofrecen las que faltan por acertar. Con el nivel completo se repiten en el orden de ese modo.
+
+El avance se guarda por palabra, no por posición. Por eso cambiar el orden no borra ni repite nada: solo cambia cuál de las palabras pendientes sigue.
 
 Los intentos de una palabra sin terminar se quedan en el teléfono, separados por cuenta, y no pasan a otro dispositivo.
 
