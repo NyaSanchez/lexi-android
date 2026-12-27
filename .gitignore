@@ -34,3 +34,5 @@ Desktop.ini
 
 # El código fuente, los recursos y Gradle Wrapper sí se versionan.
 # No ignorar gradle/, gradlew, gradlew.bat ni gradle-wrapper.jar.
+
+google-services.json

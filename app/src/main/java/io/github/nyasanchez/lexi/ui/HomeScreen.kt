@@ -329,7 +329,6 @@ fun UpdateNoticeDialog(onDismiss: () -> Unit) {
                 BulletPoint("Reto diario: una palabra nueva cada día, igual para todos. Puedes retar a tus amigos.")
                 BulletPoint("Pistas: mira un ejemplo o revela una letra cuando te atores. Gana más con el reto, tu racha y los niveles.")
                 BulletPoint("Cuenta de Google: inicia sesión en Progreso para guardar tu avance y recuperarlo en otro teléfono.")
-                BulletPoint("Rachas verificadas: el día se confirma por Internet, con la hora de la Ciudad de México.")
                 BulletPoint("Palabras en distinto orden: cada modo tiene el suyo. Tu avance se conserva.")
                 BulletPoint("Inicio más sencillo: elige el modo y el nivel desde listas, y abre el tutorial cuando quieras.")
             }

@@ -53,29 +53,29 @@ fun TutorialCarousel(onDismiss: () -> Unit) {
             ) { page ->
                 when (page) {
                     0 -> TutorialPage(
-                        title = "Elige tu práctica",
-                        description = "1. Selecciona tu modo de juego preferido.\n\n2. Haz clic en 'Empezar' para iniciar tu sesión.\n\nNOTA. El avance entre ambos modos es independiente",
-                        iconRes = R.drawable.ic_book
-                    )
-                    1 -> TutorialPage(
-                        title = "Niveles de Dificultad",
-                        description = "1. Mientras más juegues, estarás desbloqueando niveles de dificultad.\n\n2. Los niveles se separan en: A1, A2, B1, B2, C1 y C2. ¡Completa todos!",
-                        iconRes = R.drawable.ic_difficult
-                    )
-                    2 -> TutorialPage(
-                        title = "Zona De Repaso",
-                        description = "¿Te equivocaste en una palabra?\nNo te preocupes, accede a la zona de repaso donde aparecerán las palabras para seguir intentando.",
-                        iconRes = R.drawable.ic_review
-                    )
-                    3 -> TutorialPage(
                         title = "Adivina la palabra",
-                        description = "Escribe la palabra correcta. Los colores te indicarán si las letras están en la posición adecuada.",
+                        description = "Lee la definición y escribe la palabra en el otro idioma.\n\nTienes seis intentos y los colores te dicen qué letras van bien.",
                         iconRes = R.drawable.ic_progress
                     )
-                    4 -> TutorialPage(
+                    1 -> TutorialPage(
+                        title = "Elige tu práctica",
+                        description = "Escoge el modo y el nivel en las listas de Inicio y toca 'Empezar'.\n\nCada modo lleva su propio avance.",
+                        iconRes = R.drawable.ic_book
+                    )
+                    2 -> TutorialPage(
                         title = "Usa tus pistas",
                         description = "¿Te atoraste? Mira un ejemplo o revela una letra. Empiezas con 3 pistas y puedes usar hasta 2 por palabra.\n\nGana más con el Reto diario, tu racha y los niveles nuevos.",
                         iconRes = R.drawable.ic_hint
+                    )
+                    3 -> TutorialPage(
+                        title = "Sube de nivel",
+                        description = "Acierta el 70 % de las palabras de un nivel para abrir el siguiente.\n\nHay tres: Básico, Intermedio y Avanzado.",
+                        iconRes = R.drawable.ic_difficult
+                    )
+                    4 -> TutorialPage(
+                        title = "Repasa tus errores",
+                        description = "Las palabras que no aciertes se guardan en Repaso para que lo intentes otra vez.",
+                        iconRes = R.drawable.ic_review
                     )
                     5 -> TutorialPage(
                         title = "Reto diario",
@@ -84,13 +84,13 @@ fun TutorialCarousel(onDismiss: () -> Unit) {
                     )
                     6 -> TutorialPage(
                         title = "Mantén tu racha",
-                        description = "Completa tu práctica diaria para sumar días a tu racha de estudio. ¡No te rindas!",
+                        description = "Acierta al menos una palabra al día.\n\nCada 7 días seguidos ganas 3 pistas.",
                         iconRes = R.drawable.ic_flame
                     )
                     7 -> TutorialPage(
-                        title = "Botón de Actualizaciones",
-                        description = "En la parte superior derecha de la pantalla, aparecerá un símbolo que al seleccionar te mencionará todas las actualizaciones de la última versión.",
-                        iconRes = R.drawable.ic_warning_update
+                        title = "Guarda tu progreso",
+                        description = "Inicia sesión con Google en Progreso para no perder tu avance si cambias de teléfono.",
+                        iconRes = R.drawable.ic_person
                     )
                 }
             }
