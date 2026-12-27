@@ -1,9 +1,11 @@
 package io.github.nyasanchez.lexi
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.nyasanchez.lexi.data.progress.GameRecord
 import io.github.nyasanchez.lexi.data.progress.ProgressDatabase
 import io.github.nyasanchez.lexi.data.progress.SavedGame
 import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
@@ -25,7 +27,8 @@ class ProgressDatabaseTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val name = "lexi-test-${UUID.randomUUID()}.db"
     private lateinit var database: ProgressDatabase
-    private fun open() = Room.databaseBuilder(context, ProgressDatabase::class.java, name).build()
+    private fun open() = Room.databaseBuilder(context, ProgressDatabase::class.java, name)
+        .addMigrations(ProgressDatabase.MIGRATION_1_2).build()
     private fun game(id: String = "one", spanish: Boolean = false, won: Boolean = true): SavedGame {
         val exercise = requireNotNull(LocalVocabularyRepository().findById("house"))
             .exerciseFor(if (spanish) VocabularyLanguage.SPANISH else VocabularyLanguage.ENGLISH)
@@ -64,6 +67,42 @@ class ProgressDatabaseTest {
         assertEquals(1L, snapshot.summary.losses)
         assertEquals(1L, snapshot.summary.uniqueWords)
         assertEquals(20, snapshot.recent.size)
+    }
+
+    @Test fun eachAccountSeesOnlyItsOwnGamesAndGuestGamesCanBeClaimed() = runBlocking {
+        val dao = database.progressDao()
+        dao.saveOnce(game("guest"))
+        dao.saveOnce(game("other", won = false), GameRecord("other", ownerId = "account-b"))
+        dao.assignGuestGames("account-a")
+        assertEquals(0L, dao.snapshot().summary.total)
+        assertEquals(listOf("guest"), dao.recent("account-a").map { it.sessionId })
+        assertEquals(listOf("other"), dao.recent("account-b").map { it.sessionId })
+    }
+
+    @Test fun onlyConfirmedDaysCountForTheStreak() = runBlocking {
+        val dao = database.progressDao()
+        dao.saveOnce(game("pending"), GameRecord("pending", dayStatus = "PENDING"))
+        assertEquals(emptyList<String>(), dao.observeWinningDays("").first())
+        assertEquals(1, dao.observePendingDays("").first())
+        dao.setDay("pending", "2026-12-24", "VERIFIED")
+        assertEquals(listOf("2026-12-24"), dao.observeWinningDays("").first())
+        assertEquals(0, dao.observePendingDays("").first())
+    }
+
+    @Test fun updatingFromVersionOneKeepsGamesAndStreakDays() = runBlocking {
+        database.close()
+        context.deleteDatabase(name)
+        val file = context.getDatabasePath(name).apply { parentFile?.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
+            old.execSQL("CREATE TABLE `completed_games` (`sessionId` TEXT NOT NULL, `entryId` TEXT NOT NULL, `answerLanguage` TEXT NOT NULL, `answer` TEXT NOT NULL, `translation` TEXT NOT NULL, `won` INTEGER NOT NULL, `attempts` INTEGER NOT NULL, `completedAt` INTEGER NOT NULL, `localDate` TEXT NOT NULL, `zoneId` TEXT NOT NULL, PRIMARY KEY(`sessionId`))")
+            old.execSQL("CREATE INDEX `index_completed_games_completedAt` ON `completed_games` (`completedAt`)")
+            old.execSQL("INSERT INTO completed_games VALUES ('old', 'house', 'ENGLISH', 'house', 'casa', 1, 2, 1793325600000, '2026-10-30', 'UTC')")
+            old.version = 1
+        }
+        database = open()
+        assertEquals(1L, database.progressDao().snapshot().summary.wins)
+        assertEquals(listOf("2026-10-30"), database.progressDao().observeWinningDays("").first())
+        assertEquals("LEGACY", database.progressDao().findRecord("old")?.dayStatus)
     }
 
     @Test fun aLostWordIsPendingUntilItIsWonInThatSameMode() = runBlocking {

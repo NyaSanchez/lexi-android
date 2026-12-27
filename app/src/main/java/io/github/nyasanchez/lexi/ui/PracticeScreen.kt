@@ -58,6 +58,8 @@ import io.github.nyasanchez.lexi.data.vocabulary.CefrLevel
 import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
 import io.github.nyasanchez.lexi.domain.level.LevelStatus
+import io.github.nyasanchez.lexi.domain.practice.PlayedWords
+import io.github.nyasanchez.lexi.domain.practice.PracticeOrder
 import io.github.nyasanchez.lexi.data.progress.PracticeSessionStore
 import io.github.nyasanchez.lexi.data.progress.SavedGame
 import java.time.ZoneId
@@ -76,6 +78,8 @@ fun PracticeScreen(
     mode: PracticeMode,
     level: VocabularyLevel,
     levels: List<LevelStatus>,
+    owner: String,
+    words: PlayedWords,
     onGoBack: () -> Unit,
     saveState: SaveUiState,
     onSave: (SavedGame) -> Unit,
@@ -90,21 +94,25 @@ fun PracticeScreen(
 
     val context = LocalContext.current
     val store = remember { PracticeSessionStore(context) }
-    // Cada modo y nivel recuerda su propia palabra.
-    val sessionKey = remember(mode, level) { PracticeSessionStore.key(mode.id, level) }
+    // Cada cuenta, modo y nivel recuerda su propia palabra a medias.
+    val sessionKey = remember(mode, level, owner) { PracticeSessionStore.key(mode.id, level, owner) }
+    val entryIds = remember(entries) { entries.map { it.id } }
 
-    // Al abrir la práctica se continúa en la palabra donde se quedó la persona en este modo y nivel.
+    // Lo recordado en el teléfono solo vale si esa palabra sigue pendiente según las partidas guardadas.
+    fun resumable() = store.load(sessionKey)?.takeIf {
+        it.entryId in entryIds &&
+            PracticeOrder.canResume(it.entryId, it.attempts.size, finished = it.completedAt > 0, words = words)
+    }
+
+    // Se continúa la palabra a medias; si no hay ninguna, la primera que falte por jugar en este modo y nivel.
     var entryId by rememberSaveable(sessionKey) {
-        mutableStateOf(
-            store.load(sessionKey)?.entryId?.takeIf { id -> entries.any { it.id == id } }
-                ?: entries.first().id
-        )
+        mutableStateOf(resumable()?.entryId ?: PracticeOrder.first(entryIds, words))
     }
     val entry = entries.firstOrNull { it.id == entryId } ?: entries.first()
     val exercise = remember(entry, mode) { entry.exerciseFor(mode.answerLanguage) }
 
     // Lo guardado solo vale si corresponde a la palabra actual.
-    fun saved() = store.load(sessionKey)?.takeIf { it.entryId == entry.id }
+    fun saved() = resumable()?.takeIf { it.entryId == entry.id }
 
     // Guardar solo IDs, texto y hasta seis respuestas; el motor reconstruye las pistas.
     var attempts by rememberSaveable(mode.id, entry.id, stateSaver = AttemptsSaver) {
@@ -199,7 +207,7 @@ fun PracticeScreen(
         onNext = {
             keyboard?.hide()
             focus.clearFocus()
-            entryId = entries[(entries.indexOf(entry) + 1) % entries.size].id
+            entryId = PracticeOrder.next(entry.id, entryIds, words)
         },
         onGoBack = ::requestExit,
         saveStatus = saveStatus,

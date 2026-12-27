@@ -1,5 +1,7 @@
 # Guardado local del progreso
 
+> Desde la versión 2 de la base de datos, el inicio de sesión, la copia en la nube y el cálculo de la racha se describen en [Cuenta y racha verificada](CUENTA_Y_RACHA.md). Las partidas se siguen guardando primero en el teléfono, como se explica aquí.
+
 ## Alcance
 
 Las partidas terminadas se guardan en `lexi-progress.db`, dentro del almacenamiento privado de la aplicación. No se necesita una cuenta ni conexión a Internet para guardar o consultar resultados. No se añadieron permisos de Android.

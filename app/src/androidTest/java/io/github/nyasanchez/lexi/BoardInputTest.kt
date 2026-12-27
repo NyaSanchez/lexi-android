@@ -18,7 +18,9 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.nyasanchez.lexi.data.account.ProgressSync
 import io.github.nyasanchez.lexi.data.progress.PracticeSessionStore
+import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
 import io.github.nyasanchez.lexi.ui.PracticeMode
 import java.util.UUID
 import org.junit.Rule
@@ -31,7 +33,8 @@ class BoardInputTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun start(mode: PracticeMode = PracticeMode.ENGLISH, entry: String = "house") {
-        PracticeSessionStore(compose.activity).save(mode.id,
+        val owner = ProgressSync.get(compose.activity).currentOwner()
+        PracticeSessionStore(compose.activity).save(PracticeSessionStore.key(mode.id, VocabularyLevel.BASIC, owner),
             PracticeSessionStore.Session(entry, emptyList(), UUID.randomUUID().toString(), 0, ""))
         compose.onNodeWithText(compose.activity.getString(mode.title)).performScrollTo().performClick()
         compose.onNodeWithText("Empezar").performScrollTo().performClick()

@@ -1250,7 +1250,7 @@ internal object AdvancedVocabulary {
             ),
             english = VocabularyText(
                 word = "stork",
-                definition = "A large bird with long legs and a long beak that builds nests in high places.",
+                    definition = "A large bird with long legs and a long beak that builds nests in high places.",
                 example = "A stork built its nest on the tower.",
             ),
         ),

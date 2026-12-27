@@ -163,3 +163,181 @@ La persona probadora confirmó que el Xiaomi tiene instalada la versión 0.2.0 d
 | Evidencia | [Video de Progreso antes y después de reabrir Lexi](evidencia/entrega-2/Evidencias%20QA/qa-09-reapertura-v2.mp4). |
 | Estado / incidencia | Aprobado |
 
+## Cuenta de Google y racha verificada
+
+Casos añadidos el 26 de diciembre de 2026 para la rama `feat/cuenta-google`. El comportamiento se describe en [Cuenta y racha verificada](CUENTA_Y_RACHA.md).
+
+**Responsable de este registro:** Orozco Aguilar Angel Isai.
+
+| Referencia | Datos registrados |
+| --- | --- |
+| D02 | Honor X6; Android 14; API 34. Datos declarados por el tester. |
+| V3 | `versionName: 0.2.1`; `versionCode: 3`. Compilación de desarrollo de la rama, instalada desde Android Studio; no procede de Google Play. |
+
+Estas pruebas no tienen videos ni capturas adjuntas. Por eso no se marcan como **Aprobado**, que en esta matriz exige evidencia enlazada, y usan un estado propio:
+
+- **Ejecutado, sin evidencia:** el tester realizó la prueba y confirmó el resultado esperado, sin adjuntar evidencia.
+
+| Caso | Comprobación | Dispositivo / API | Versión | Estado |
+| --- | --- | --- | --- | --- |
+| [QA-09](#qa-09-inicio-de-sesión-y-sincronización) | Inicio de sesión y sincronización | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-10](#qa-10-juego-sin-internet) | Juego sin Internet | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-11](#qa-11-recuperación-al-reinstalar) | Recuperación al reinstalar | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-12](#qa-12-continuación-de-la-práctica) | Continuación de la práctica | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-13](#qa-13-cierre-de-sesión-y-cambio-de-cuenta) | Cierre de sesión y cambio de cuenta | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-14](#qa-14-eliminación-de-la-cuenta) | Eliminación de la cuenta | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-15](#qa-15-racha-al-cambiar-la-fecha) | Racha al cambiar la fecha | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-16](#qa-16-acceso-a-datos-ajenos) | Acceso a datos ajenos | Firebase | Reglas publicadas | Ejecutado, sin evidencia |
+| [QA-17](#qa-17-funcionamiento-sin-configuración-de-firebase) | Funcionamiento sin configuración de Firebase | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-18](#qa-18-pruebas-unitarias) | Pruebas unitarias | Android Studio | 0.2.1 (3) | Ejecutado, sin evidencia |
+| [QA-19](#qa-19-migración-y-actualización-desde-google-play) | Migración y actualización desde Google Play | Por definir | 0.2.0 (2) → siguiente publicación | Pendiente |
+
+### QA-09. Inicio de sesión y sincronización
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Teléfono con Internet y partidas guardadas. |
+| Pasos | 1. Abrir Progreso y pulsar Continuar con Google. 2. Cerrar la ventana de Google sin elegir cuenta. 3. Repetir y elegir una cuenta. 4. Esperar Progreso guardado en la nube. 5. Revisar las partidas en Firestore. |
+| Resultado esperado | Cancelar no muestra un error. Al entrar, el progreso del teléfono pasa a la cuenta y las partidas aparecen en `users/{cuenta}/games`. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-10. Juego sin Internet
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Teléfono en modo avión. |
+| Pasos | 1. Terminar una partida. 2. Intentar iniciar sesión y eliminar la cuenta. 3. Recuperar la conexión y revisar Firestore. |
+| Resultado esperado | La partida se guarda en el teléfono y se sube al reconectarse. Las acciones de cuenta muestran un error sin cerrar la app ni perder progreso. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-11. Recuperación al reinstalar
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Progreso sincronizado con la cuenta. |
+| Pasos | 1. Desinstalar Lexi. 2. Instalarla de nuevo. 3. Iniciar sesión con la misma cuenta. 4. Comparar palabras, niveles e historial. |
+| Resultado esperado | El progreso de la cuenta vuelve completo y sin partidas duplicadas. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-12. Continuación de la práctica
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Cuenta con varias palabras jugadas en un modo y nivel. |
+| Pasos | 1. Cerrar sesión y volver a entrar. 2. Pulsar Empezar en ese modo y nivel. 3. Dejar una palabra a medias, salir y regresar. |
+| Resultado esperado | Se abre la primera palabra sin jugar. Una palabra a medias conserva sus intentos en el mismo teléfono. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-13. Cierre de sesión y cambio de cuenta
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Dos cuentas de Google y progreso sincronizado en la primera. |
+| Pasos | 1. Cerrar sesión y revisar Progreso. 2. Jugar una palabra y volver a entrar. 3. Entrar con la segunda cuenta. 4. Volver a la primera. |
+| Resultado esperado | Al cerrar sesión el progreso sigue visible y lo jugado después se suma a la misma cuenta. Cada cuenta ve solo su progreso. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-14. Eliminación de la cuenta
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Sesión iniciada e Internet. |
+| Pasos | 1. Anotar el UID en Firebase. 2. Pulsar Eliminar cuenta al final de Progreso y confirmar la identidad. 3. Recargar Authentication y Firestore. |
+| Resultado esperado | Desaparecen la cuenta y sus partidas en la nube. El teléfono conserva la copia local. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-15. Racha al cambiar la fecha
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Internet y al menos un acierto en el día. |
+| Pasos | 1. Anotar la racha. 2. Adelantar un día la fecha del teléfono. 3. Acertar otra palabra y revisar la racha. |
+| Resultado esperado | La racha no aumenta por cambiar la fecha del teléfono. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-16. Acceso a datos ajenos
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Consola de Firebase; no requiere teléfono. |
+| Versión | Reglas publicadas el 26/12/2026. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Reglas de `firebase/firestore.rules` publicadas. |
+| Pasos | 1. Abrir la zona de pruebas de reglas de Firestore. 2. Simular un `get` a `/users/otro/games/prueba` autenticado con el UID `intruso`. |
+| Resultado esperado | La lectura se deniega. |
+| Resultado observado | Lectura denegada. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-17. Funcionamiento sin configuración de Firebase
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | D02 / Android 14 / API 34. |
+| Versión | V3: 0.2.1, código 3. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Precondición | Proyecto sin `app/google-services.json`. |
+| Pasos | 1. Retirar temporalmente el archivo. 2. Sincronizar Gradle y ejecutar la app. 3. Abrir Progreso. 4. Restaurar el archivo. |
+| Resultado esperado | La app compila y permite jugar, sin mostrar el inicio de sesión. |
+| Resultado observado | El resultado coincide con el esperado, según la confirmación del tester. |
+| Evidencia | Sin evidencia adjunta. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-18. Pruebas unitarias
+
+| Campo | Registro |
+| --- | --- |
+| Entorno | Android Studio en Windows; no requiere teléfono. |
+| Fecha / tester | 26/12/2026, Angel Isai Orozco Aguilar |
+| Pasos | Ejecutar las pruebas de `app/src/test` desde Android Studio o con `.\gradlew.bat :app:testDebugUnitTest`. |
+| Resultado esperado | Todas las pruebas terminan sin fallas. |
+| Resultado observado | 84 pruebas en 12 clases; 0 fallas. |
+| Evidencia | Informe local en `app/build/reports/tests/testDebugUnitTest/index.html`; se genera al ejecutar y no se versiona. |
+| Estado / incidencia | Ejecutado, sin evidencia |
+
+### QA-19. Migración y actualización desde Google Play
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | V2: 0.2.0 (2) → siguiente publicación. |
+| Precondición | V2 instalada desde Google Play con historial, niveles y racha. SHA-1 de Firma de aplicaciones de Play registrada en Firebase. |
+| Pasos | 1. Anotar historial, niveles y racha. 2. Actualizar desde Google Play sin desinstalar. 3. Comparar los datos. 4. Iniciar sesión con Google. 5. Ejecutar `ProgressDatabaseTest` en un emulador. |
+| Resultado esperado | Se conservan historial, niveles y racha; el inicio de sesión funciona en la versión de Google Play y las pruebas de la base de datos terminan sin fallas. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente; realizar en la prueba cerrada antes de publicar para todas las personas. |
