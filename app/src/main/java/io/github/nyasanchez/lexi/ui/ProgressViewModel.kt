@@ -17,6 +17,7 @@ import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLanguage
 import io.github.nyasanchez.lexi.domain.daily.DailyChallenge
 import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
+import io.github.nyasanchez.lexi.domain.hints.HintRules
 import io.github.nyasanchez.lexi.domain.level.LevelRules
 import io.github.nyasanchez.lexi.domain.level.LevelStatus
 import io.github.nyasanchez.lexi.domain.practice.PracticeHistory
@@ -26,6 +27,7 @@ import io.github.nyasanchez.lexi.domain.streak.StreakRules
 import io.github.nyasanchez.lexi.domain.streak.StreakState
 import io.github.nyasanchez.lexi.domain.time.StreakCalendar
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
@@ -136,6 +139,12 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
         today,
     ) { days, pending, day -> StreakRules.calculate(days.map { LocalDate.parse(it) }, day, pending > 0) }
         .stateIn(viewModelScope, SharingStarted.Lazily, StreakState(0, false))
+
+    /** Pistas de la cuenta actual según su historial; no descuenta las palabras sin terminar. Null mientras se lee. */
+    val hints: StateFlow<Int?> = owner.flatMapLatest { repository.observeHintGames(it) }
+        .map { HintRules.balance(catalog, it) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /** Hay una consulta de la hora en curso. */
     private val checkingTime = MutableStateFlow(true)
@@ -249,13 +258,15 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun save(game: SavedGame) {
+    fun save(game: SavedGame) = save(game, hintsSpent = 0)
+
+    fun save(game: SavedGame, hintsSpent: Int) {
         val previous = mutableSave.value
         if (previous.sessionId == game.sessionId && previous.status in listOf(SaveStatus.SAVING, SaveStatus.SAVED)) return
         mutableSave.value = SaveUiState(game.sessionId, SaveStatus.SAVING)
         viewModelScope.launch {
             try {
-                repository.save(game, sync.currentOwner())
+                repository.save(game, sync.currentOwner(), hintsSpent)
                 mutableSave.value = SaveUiState(game.sessionId, SaveStatus.SAVED)
                 refresh()
             } catch (cancelled: CancellationException) {

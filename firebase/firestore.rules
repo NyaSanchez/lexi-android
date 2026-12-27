@@ -18,7 +18,7 @@ service cloud.firestore {
 
     function isValidGame(game) {
       return game.keys().hasOnly(['entryId', 'answerLanguage', 'answer', 'translation', 'won', 'attempts',
-          'completedAt', 'localDate', 'zoneId', 'streakDay', 'dayStatus', 'syncedAt'])
+          'completedAt', 'localDate', 'zoneId', 'streakDay', 'dayStatus', 'syncedAt', 'hintsSpent'])
         && game.syncedAt == request.time
         && isText(game.entryId) && isText(game.answer) && isText(game.translation)
         && isText(game.localDate) && isText(game.zoneId)
@@ -26,6 +26,8 @@ service cloud.firestore {
         && game.won is bool
         && game.attempts is int && game.attempts >= 1 && game.attempts <= 6
         && (game.won || game.attempts == 6)
+        // Solo se envía si se usaron pistas; el máximo es dos letras por palabra.
+        && game.get('hintsSpent', 0) is int && game.get('hintsSpent', 0) >= 0 && game.get('hintsSpent', 0) <= 4
         && game.completedAt is int && game.completedAt >= 0
         && isValidDay(game);
     }

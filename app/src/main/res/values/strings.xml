@@ -46,6 +46,27 @@
     <string name="level_go_next">Pasar a %1$s</string>
     <string name="level_keep_going">Seguir en %1$s</string>
     <string name="start_practice">Empezar</string>
+    <plurals name="hints_available">
+        <item quantity="one">Tienes %1$d pista</item>
+        <item quantity="other">Tienes %1$d pistas</item>
+    </plurals>
+    <plurals name="hint_cost">
+        <item quantity="one">%1$s. Cuesta %2$d pista.</item>
+        <item quantity="other">%1$s. Cuesta %2$d pistas.</item>
+    </plurals>
+    <string name="hints_title">Pistas</string>
+    <string name="hint_example">Ejemplo</string>
+    <string name="hint_one_letter">Letra</string>
+    <string name="hint_show_example">Ver ejemplo</string>
+    <string name="hint_reveal_letter">Revelar letra</string>
+    <string name="hint_letter">Letra %1$d: %2$s</string>
+    <string name="hints_use">Úsalas en la práctica para ver un ejemplo o revelar una letra. Puedes guardar hasta %1$d.</string>
+    <string name="hints_earn_title">Cómo ganar más</string>
+    <string name="hints_earn_daily">Reto diario: 1 por terminarlo y 1 más si aciertas.</string>
+    <string name="hints_earn_streak">Racha: 3 por cada 7 días seguidos.</string>
+    <string name="hints_earn_level">Niveles: 5 al desbloquear uno.</string>
+    <string name="understood">Entendido</string>
+    <string name="view_tutorial">Ver tutorial</string>
     <string name="back_home">Volver al inicio</string>
     <string name="choose_practice">Volver a Inicio</string>
     <string name="no_words_title">No hay palabras disponibles</string>

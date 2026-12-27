@@ -41,6 +41,10 @@ object DailyChallenges {
     /** Inicio del identificador de las partidas de ese día; permite saber si ya se jugó, también en otro teléfono. */
     fun sessionPrefix(date: LocalDate): String = "$SESSION_PREFIX$date-"
 
+    /** Fecha del reto al que pertenece una partida, o null si es de la práctica. */
+    fun dateOf(sessionId: String): String? =
+        if (sessionId.startsWith(SESSION_PREFIX)) sessionId.removePrefix(SESSION_PREFIX).take(10) else null
+
     /** Invitación a resolver el mismo reto: lleva la pista que todos ven al abrirlo, nunca la respuesta. */
     fun shareText(challenge: DailyChallenge, won: Boolean, attempts: Int): String {
         val exercise = challenge.exercise

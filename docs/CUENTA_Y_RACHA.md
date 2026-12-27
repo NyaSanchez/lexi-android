@@ -16,7 +16,9 @@ La posición no se guarda en la nube: se calcula con las partidas de la cuenta (
 
 1. Si hay una palabra a medias en este teléfono, se retoma con sus intentos.
 2. Si no, se abre la primera palabra sin jugar. **Siguiente palabra** también omite las ya jugadas; las perdidas quedan en Repaso.
-3. Cuando ya se jugaron todas, se ofrecen las que faltan por acertar. Con el nivel completo se repiten en orden.
+3. Cuando ya se jugaron todas, se ofrecen las que faltan por acertar. Con el nivel completo se repiten en el orden de ese modo.
+
+El avance se guarda por palabra, no por posición. Por eso cambiar el orden no borra ni repite nada: solo cambia cuál de las palabras pendientes sigue.
 
 Los intentos de una palabra sin terminar se quedan en el teléfono, separados por cuenta, y no pasan a otro dispositivo.
 
@@ -72,5 +74,5 @@ Sin `app/google-services.json` la app compila y funciona, pero no muestra el ini
 - `domain/practice/PracticeOrder.kt`: palabra en la que continúa la práctica, con pruebas unitarias.
 - `data/time/ServerClock.kt`: hora del servidor.
 - `data/account/`: sesión, copia en la nube y coordinación.
-- `data/progress/GameRecord.kt`: dueño, día verificado y estado de subida de cada partida (base de datos versión 2).
+- `data/progress/GameRecord.kt`: dueño, día verificado, [pistas](PISTAS.md) gastadas y estado de subida de cada partida (base de datos versión 3).
 - `ui/AccountCard.kt`: tarjeta de cuenta en Progreso.

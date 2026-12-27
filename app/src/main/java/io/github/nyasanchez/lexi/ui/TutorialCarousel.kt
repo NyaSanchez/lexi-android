@@ -23,7 +23,7 @@ import io.github.nyasanchez.lexi.R
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TutorialCarousel(onDismiss: () -> Unit) {
-    val pagerState = rememberPagerState(pageCount = { 7 })
+    val pagerState = rememberPagerState(pageCount = { 8 })
 
     Box(
         modifier = Modifier
@@ -73,16 +73,21 @@ fun TutorialCarousel(onDismiss: () -> Unit) {
                         iconRes = R.drawable.ic_progress
                     )
                     4 -> TutorialPage(
+                        title = "Usa tus pistas",
+                        description = "¿Te atoraste? Mira un ejemplo o revela una letra. Empiezas con 3 pistas y puedes usar hasta 2 por palabra.\n\nGana más con el Reto diario, tu racha y los niveles nuevos.",
+                        iconRes = R.drawable.ic_hint
+                    )
+                    5 -> TutorialPage(
                         title = "Reto diario",
                         description = "Cada día hay una palabra nueva, igual para todos. Tienes seis intentos y solo puedes jugarla una vez.\n\nLa dificultad aumenta de lunes a domingo. Al terminar, ¡reta a un amigo!\n\nNOTA. Necesitas Internet para conocer la palabra del día.",
                         iconRes = R.drawable.ic_difficult
                     )
-                    5 -> TutorialPage(
+                    6 -> TutorialPage(
                         title = "Mantén tu racha",
                         description = "Completa tu práctica diaria para sumar días a tu racha de estudio. ¡No te rindas!",
                         iconRes = R.drawable.ic_flame
                     )
-                    6 -> TutorialPage(
+                    7 -> TutorialPage(
                         title = "Botón de Actualizaciones",
                         description = "En la parte superior derecha de la pantalla, aparecerá un símbolo que al seleccionar te mencionará todas las actualizaciones de la última versión.",
                         iconRes = R.drawable.ic_warning_update

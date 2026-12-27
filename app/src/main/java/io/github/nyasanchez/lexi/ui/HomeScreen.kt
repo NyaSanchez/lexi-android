@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +31,7 @@ import io.github.nyasanchez.lexi.R
 import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
 import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
+import io.github.nyasanchez.lexi.domain.hints.HintRules
 import io.github.nyasanchez.lexi.domain.level.LevelRules
 import io.github.nyasanchez.lexi.domain.level.LevelStatus
 import io.github.nyasanchez.lexi.ui.theme.LexiTheme
@@ -60,6 +62,7 @@ fun HomeScreen(
     streakPending: Boolean = false,
     daily: DailyUiState = DailyUiState.Loading,
     dailyInProgress: Boolean = false,
+    hints: Int? = null,
     nextWordInMillis: (LocalDate) -> Long? = { null },
     onOpenDaily: (LocalDate) -> Unit = {},
     onRetryDaily: () -> Unit = {},
@@ -68,9 +71,12 @@ fun HomeScreen(
     var hasDismissedTutorial by rememberSaveable { mutableStateOf(false) }
     // Agrega esto al inicio de tu función HomeScreen, junto a tus otras variables de estado
     var showUpdateNotice by rememberSaveable { mutableStateOf(false) }
+    var showHintsInfo by rememberSaveable { mutableStateOf(false) }
 
     // 2. Lógica para mostrarlo: racha en 0 y no haberlo cerrado
-    val shouldShowTutorial = streak == 0 && !hasDismissedTutorial
+    // También se puede volver a abrir con «Ver tutorial»
+    var reopenTutorial by rememberSaveable { mutableStateOf(false) }
+    val shouldShowTutorial = reopenTutorial || (streak == 0 && !hasDismissedTutorial)
 
     // 3. Box principal para poder encimar el tutorial
     Box(modifier = Modifier.fillMaxSize()) {
@@ -82,13 +88,17 @@ fun HomeScreen(
             ) {
                 LexiBrand()
 
-                // Botón para mostrar el aviso de actualización
-                IconButton(onClick = { showUpdateNotice = true }) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_warning_update),
-                        contentDescription = "Aviso de actualización",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (hints != null) HintCount(hints, onClick = { showHintsInfo = true })
+
+                    // Botón para mostrar el aviso de actualización
+                    IconButton(onClick = { showUpdateNotice = true }) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_warning_update),
+                            contentDescription = "Aviso de actualización",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
                 Text(
@@ -99,6 +109,9 @@ fun HomeScreen(
             )
             if (showUpdateNotice) {
                 UpdateNoticeDialog(onDismiss = { showUpdateNotice = false })
+            }
+            if (showHintsInfo && hints != null) {
+                HintsInfoDialog(count = hints, onDismiss = { showHintsInfo = false })
             }
             DailyGoalCard(streak = streak, completedToday = completedToday, pending = streakPending)
             DailyChallengeCard(
@@ -127,21 +140,29 @@ fun HomeScreen(
                     levels.firstOrNull { it.level == selectedLevel }?.let { LevelProgress(it) }
                 }
             }
-            Button(
-                onClick = onStart,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text(stringResource(R.string.start_practice), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.size(12.dp))
-                Icon(painterResource(R.drawable.ic_arrow_forward), contentDescription = null)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(stringResource(R.string.start_practice), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.size(12.dp))
+                    Icon(painterResource(R.drawable.ic_arrow_forward), contentDescription = null)
+                }
+                TextButton(onClick = { reopenTutorial = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.view_tutorial))
+                }
             }
         }
 
         // --- LA CAPA DEL TUTORIAL SUPERPUESTA ---
         if (shouldShowTutorial) {
             TutorialCarousel(
-                onDismiss = { hasDismissedTutorial = true }
+                onDismiss = {
+                    hasDismissedTutorial = true
+                    reopenTutorial = false
+                }
             )
         }
     }
@@ -240,10 +261,43 @@ private fun HomePreview() {
             onModeSelected = {},
             onLevelSelected = {},
             onStart = {},
+            hints = 3,
             daily = DailyChallenges.forDate(DailyChallenges.START)
                 ?.let { DailyUiState.Ready(it, owner = "", result = null) } ?: DailyUiState.Loading,
         )
     }
+}
+
+/** Explica para qué sirven las pistas y cómo ganar más. */
+@Composable
+private fun HintsInfoDialog(count: Int, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                painterResource(R.drawable.ic_hint),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp),
+            )
+        },
+        title = { Text(pluralStringResource(R.plurals.hints_available, count, count), fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(stringResource(R.string.hints_use, HintRules.MAX_SAVED))
+                Text(stringResource(R.string.hints_earn_title), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                BulletPoint(stringResource(R.string.hints_earn_daily))
+                BulletPoint(stringResource(R.string.hints_earn_streak))
+                BulletPoint(stringResource(R.string.hints_earn_level))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.understood), fontWeight = FontWeight.Bold) }
+        },
+    )
 }
 
 @Composable
@@ -273,9 +327,11 @@ fun UpdateNoticeDialog(onDismiss: () -> Unit) {
 
                 // Lista de cambios
                 BulletPoint("Reto diario: una palabra nueva cada día, igual para todos. Puedes retar a tus amigos.")
+                BulletPoint("Pistas: mira un ejemplo o revela una letra cuando te atores. Gana más con el reto, tu racha y los niveles.")
                 BulletPoint("Cuenta de Google: inicia sesión en Progreso para guardar tu avance y recuperarlo en otro teléfono.")
                 BulletPoint("Rachas verificadas: el día se confirma por Internet, con la hora de la Ciudad de México.")
-                BulletPoint("Inicio más sencillo: elige el modo y el nivel desde listas desplegables.")
+                BulletPoint("Palabras en distinto orden: cada modo tiene el suyo. Tu avance se conserva.")
+                BulletPoint("Inicio más sencillo: elige el modo y el nivel desde listas, y abre el tutorial cuando quieras.")
             }
         },
         confirmButton = {

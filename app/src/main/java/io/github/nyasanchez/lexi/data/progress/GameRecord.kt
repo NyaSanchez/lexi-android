@@ -1,5 +1,6 @@
 package io.github.nyasanchez.lexi.data.progress
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -32,6 +33,8 @@ data class GameRecord(
     val elapsedMillis: Long? = null,
     val bootCount: Int? = null,
     val uploaded: Boolean = false,
+    /** Pistas gastadas en la partida (HintType.cost). */
+    @ColumnInfo(defaultValue = "0") val hintsSpent: Int = 0,
 ) {
     companion object {
         /** Progreso de quien juega sin iniciar sesión. */

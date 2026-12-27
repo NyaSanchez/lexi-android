@@ -196,6 +196,11 @@ Estas pruebas no tienen videos ni capturas adjuntas. Por eso no se marcan como *
 | QA-22 | Reto diario: hora y conexión | Por definir | Rama `feat/reto-diario` | Pendiente |
 | QA-23 | Reto diario: misma cuenta en otro teléfono | Por definir | Rama `feat/reto-diario` | Pendiente |
 | QA-24 | Listas desplegables de Inicio | Por definir | Rama `feat/reto-diario` | Pendiente |
+| QA-25 | Tutorial desde Inicio | Por definir | Rama `feat/mejoras-practica` | Pendiente |
+| QA-26 | Orden de palabras por modo | Por definir | Rama `feat/mejoras-practica` | Pendiente |
+| QA-27 | Pistas: uso y límite | Por definir | Rama `feat/mejoras-practica` | Pendiente |
+| QA-28 | Pistas: sincronización | Por definir | Rama `feat/mejoras-practica` | Pendiente |
+| QA-29 | Pistas: ganar y actualizar | Por definir | Rama `feat/mejoras-practica` | Pendiente |
 
 ### QA-09. Inicio de sesión y sincronización
 
@@ -404,5 +409,65 @@ Estas pruebas no tienen videos ni capturas adjuntas. Por eso no se marcan como *
 | Precondición | Al menos un nivel bloqueado. |
 | Pasos | 1. Abrir las listas de modo y nivel y elegir otra opción. 2. Intentar elegir un nivel bloqueado. 3. Empezar una práctica. 4. Repetir con texto grande y tema oscuro. |
 | Resultado esperado | La práctica usa el modo y nivel elegidos. El nivel bloqueado muestra cuánto falta y no se puede elegir. No hay textos cortados. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-25. Tutorial desde Inicio
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/mejoras-practica`. |
+| Precondición | Racha mayor que cero. |
+| Pasos | 1. Pulsar **Ver tutorial** en Inicio. 2. Recorrer las páginas y cerrarlo. |
+| Resultado esperado | El tutorial se abre y se cierra sin cambiar la racha ni el modo elegido. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-26. Orden de palabras por modo
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/mejoras-practica`. |
+| Precondición | Avance en los dos modos antes de actualizar. |
+| Pasos | 1. Anotar el número de palabra en cada modo. 2. Actualizar y abrir los dos modos. 3. Terminar una palabra en cada uno. |
+| Resultado esperado | El número se conserva, no se repiten palabras jugadas y cada modo muestra un orden distinto. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-27. Pistas: uso y límite
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/mejoras-practica`. |
+| Precondición | Al menos 3 pistas y una palabra sin empezar. |
+| Pasos | 1. Usar **Ver ejemplo** y **Revelar letra**. 2. Salir, cerrar la app y volver. 3. Terminar la palabra. |
+| Resultado esperado | Se descuentan 3 pistas, no se gastan intentos y no se pueden usar más en esa palabra. Al volver siguen usadas y no se devuelven. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-28. Pistas: sincronización
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/mejoras-practica`. |
+| Precondición | Reglas nuevas publicadas en Firebase y sesión iniciada. |
+| Pasos | 1. Terminar una palabra usando pistas. 2. Revisar `hintsSpent` en Firestore. 3. Reinstalar e iniciar sesión. |
+| Resultado esperado | La partida se sube y el número de pistas es el mismo después de reinstalar. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-29. Pistas: ganar y actualizar
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/mejoras-practica`. |
+| Precondición | Versión anterior con historial. |
+| Pasos | 1. Actualizar sin desinstalar y revisar historial, niveles y racha. 2. Anotar las pistas y terminar el Reto diario. |
+| Resultado esperado | Se conserva todo el progreso. El reto suma 1 pista, o 2 si se acierta, sin pasar de 10. |
 | Resultado observado | Sin ejecutar. |
 | Estado / incidencia | Pendiente |
