@@ -17,9 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,10 +38,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.nyasanchez.lexi.R
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
+import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
 import io.github.nyasanchez.lexi.domain.review.ReviewItem
+import java.time.LocalDate
 
 private const val PRACTICE_ROUTE = "practice/{mode}/{level}"
 private const val REVIEW_PRACTICE_ROUTE = "review/{mode}/{entryId}"
+private const val DAILY_ROUTE = "daily/{date}"
 
 private fun reviewPracticeRoute(item: ReviewItem): String =
     "review/${PracticeMode.forAnswerLanguage(item.answerLanguage).id}/${item.entry.id}"
@@ -129,6 +134,11 @@ fun LexiApp() {
             modifier = Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
             composable(MainDestination.HOME.route) {
+                val daily by progressModel.daily.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                val dailyInProgress = remember(daily) {
+                    (daily as? DailyUiState.Ready)?.let { hasDailyInProgress(context, it.owner, it.challenge.date) } == true
+                }
                 HomeScreen(
                     selectedMode = selectedMode,
                     selectedLevel = selectedLevel,
@@ -136,6 +146,11 @@ fun LexiApp() {
                     streak = currentStreakState.count,
                     completedToday = currentStreakState.completedToday,
                     streakPending = currentStreakState.pending,
+                    daily = daily,
+                    dailyInProgress = dailyInProgress,
+                    nextWordInMillis = progressModel::nextWordInMillis,
+                    onOpenDaily = { date -> navController.navigate("daily/$date") { launchSingleTop = true } },
+                    onRetryDaily = progressModel::refresh,
                     onModeSelected = { selectedModeId = it.id },
                     onLevelSelected = { selectedLevelName = it.name },
                     onStart = {
@@ -168,6 +183,29 @@ fun LexiApp() {
             }
             composable(MainDestination.CONTRIBUTORS.route) {
                 ContributorsScreen()
+            }
+            composable(
+                route = DAILY_ROUTE,
+                arguments = listOf(navArgument("date") { type = NavType.StringType }),
+            ) { entry ->
+                // La fecha viaja en la ruta: si llega la medianoche a media partida, se termina la palabra abierta.
+                val challenge = remember(entry) {
+                    runCatching { LocalDate.parse(entry.arguments?.getString("date").orEmpty()) }.getOrNull()
+                        ?.let { DailyChallenges.forDate(it) }
+                } ?: return@composable
+                val play by remember(challenge) { progressModel.dailyPlay(challenge.date) }
+                    .collectAsStateWithLifecycle(initialValue = null)
+                // Se espera a saber si ya se jugó, también en otro teléfono.
+                val current = play ?: return@composable
+                DailyChallengeScreen(
+                    challenge = challenge,
+                    owner = current.owner,
+                    played = current.game,
+                    nextWordInMillis = progressModel::nextWordInMillis,
+                    onGoBack = { navController.popBackStack() },
+                    saveState = currentSave,
+                    onSave = progressModel::save,
+                )
             }
             composable(
                 route = REVIEW_PRACTICE_ROUTE,

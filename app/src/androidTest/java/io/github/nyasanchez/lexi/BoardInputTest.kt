@@ -36,7 +36,8 @@ class BoardInputTest {
         val owner = ProgressSync.get(compose.activity).currentOwner()
         PracticeSessionStore(compose.activity).save(PracticeSessionStore.key(mode.id, VocabularyLevel.BASIC, owner),
             PracticeSessionStore.Session(entry, emptyList(), UUID.randomUUID().toString(), 0, ""))
-        compose.onNodeWithText(compose.activity.getString(mode.title)).performScrollTo().performClick()
+        compose.onNodeWithTag("mode_combo").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_combo_${mode.ordinal}").performClick()
         compose.onNodeWithText("Empezar").performScrollTo().performClick()
         revealInput()
     }

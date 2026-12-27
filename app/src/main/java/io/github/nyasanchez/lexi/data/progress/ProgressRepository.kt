@@ -1,9 +1,11 @@
 package io.github.nyasanchez.lexi.data.progress
 
 import io.github.nyasanchez.lexi.data.time.ServerClock
+import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
 import io.github.nyasanchez.lexi.domain.time.DeviceMoment
 import io.github.nyasanchez.lexi.domain.time.StreakCalendar
 import io.github.nyasanchez.lexi.domain.time.TimeAnchor
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -15,6 +17,8 @@ class ProgressRepository(private val dao: ProgressDao, private val clock: Server
     fun observeWonEntries(owner: String): Flow<List<WonEntry>> = dao.observeWonEntries(owner)
     fun observePlayedEntries(owner: String): Flow<List<PlayedEntry>> = dao.observePlayedEntries(owner)
     fun observeReviewEntries(owner: String): Flow<List<ReviewEntry>> = dao.observeReviewEntries(owner)
+    fun observeDailyGame(owner: String, date: LocalDate): Flow<SavedGame?> =
+        dao.observeDailyGame(owner, DailyChallenges.sessionPrefix(date))
 
     /** Guarda la partida siempre, con o sin Internet. El día de la racha nunca sale de la fecha del teléfono. */
     suspend fun save(game: SavedGame, owner: String) = dao.saveOnce(game, recordFor(game, owner))

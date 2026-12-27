@@ -75,6 +75,19 @@ interface ProgressDao {
     )
     fun observeWinningDays(owner: String): Flow<List<String>>
 
+    /**
+     * Partida del Reto diario de un día, reconocida por el inicio de su identificador (DailyChallenges.sessionPrefix).
+     * Si se jugó en dos teléfonos antes de sincronizar, vale la primera.
+     */
+    @Query(
+        """
+        SELECT completed_games.* FROM completed_games INNER JOIN game_records USING (sessionId)
+        WHERE ownerId = :owner AND substr(sessionId, 1, length(:prefix)) = :prefix
+        ORDER BY completedAt ASC, sessionId ASC LIMIT 1
+    """
+    )
+    fun observeDailyGame(owner: String, prefix: String): Flow<SavedGame?>
+
     @Query("SELECT COUNT(*) FROM game_records WHERE ownerId = :owner AND dayStatus = 'PENDING'")
     fun observePendingDays(owner: String): Flow<Int>
 
