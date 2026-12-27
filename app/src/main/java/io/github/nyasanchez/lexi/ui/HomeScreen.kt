@@ -70,7 +70,9 @@ fun HomeScreen(
     var showUpdateNotice by rememberSaveable { mutableStateOf(false) }
 
     // 2. Lógica para mostrarlo: racha en 0 y no haberlo cerrado
-    val shouldShowTutorial = streak == 0 && !hasDismissedTutorial
+    // También se puede volver a abrir con «Ver tutorial»
+    var reopenTutorial by rememberSaveable { mutableStateOf(false) }
+    val shouldShowTutorial = reopenTutorial || (streak == 0 && !hasDismissedTutorial)
 
     // 3. Box principal para poder encimar el tutorial
     Box(modifier = Modifier.fillMaxSize()) {
@@ -127,21 +129,29 @@ fun HomeScreen(
                     levels.firstOrNull { it.level == selectedLevel }?.let { LevelProgress(it) }
                 }
             }
-            Button(
-                onClick = onStart,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Text(stringResource(R.string.start_practice), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.size(12.dp))
-                Icon(painterResource(R.drawable.ic_arrow_forward), contentDescription = null)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(stringResource(R.string.start_practice), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.size(12.dp))
+                    Icon(painterResource(R.drawable.ic_arrow_forward), contentDescription = null)
+                }
+                TextButton(onClick = { reopenTutorial = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.view_tutorial))
+                }
             }
         }
 
         // --- LA CAPA DEL TUTORIAL SUPERPUESTA ---
         if (shouldShowTutorial) {
             TutorialCarousel(
-                onDismiss = { hasDismissedTutorial = true }
+                onDismiss = {
+                    hasDismissedTutorial = true
+                    reopenTutorial = false
+                }
             )
         }
     }

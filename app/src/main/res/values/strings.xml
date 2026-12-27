@@ -46,6 +46,7 @@
     <string name="level_go_next">Pasar a %1$s</string>
     <string name="level_keep_going">Seguir en %1$s</string>
     <string name="start_practice">Empezar</string>
+    <string name="view_tutorial">Ver tutorial</string>
     <string name="back_home">Volver al inicio</string>
     <string name="choose_practice">Volver a Inicio</string>
     <string name="no_words_title">No hay palabras disponibles</string>
