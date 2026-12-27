@@ -86,6 +86,7 @@ AGP 9 incorpora el soporte de Kotlin. Las dependencias se centralizan en `gradle
 
 ## Novedades recientes
 
+*   **Pistas:** ver el ejemplo con un hueco o revelar una letra. Se ganan con el Reto diario, la racha y los niveles.
 *   **Reto diario:** una palabra por día, igual para todas las personas, con dificultad creciente de lunes a domingo e idioma alternado.
 *   **Inicio más corto:** el modo y el nivel se eligen en listas desplegables.
 *   **Niveles de Vocabulario:** Nuevo sistema de progresión y jerarquía que clasifica las palabras por nivel del Marco Común Europeo (A1 a C2). La interfaz muestra tres niveles de 100 palabras y habilita el siguiente al acertar el 70 % del anterior, con progreso independiente por modo.
@@ -113,6 +114,7 @@ AGP 9 incorpora el soporte de Kotlin. Las dependencias se centralizan en `gradle
 - [Resultado y aprendizaje](docs/RESULTADO_APRENDIZAJE.md): ejemplos bilingües y revisión de intentos.
 - [Guardado de progreso](docs/GUARDADO_PROGRESO.md): persistencia, contadores, errores y comprobación del avance actual.
 - [Cuenta y racha verificada](docs/CUENTA_Y_RACHA.md): inicio de sesión con Google, sincronización, hora del servidor y configuración de Firebase.
+- [Pistas](docs/PISTAS.md): reglas, costos, cómo se ganan y pasos antes de publicar.
 - [Reto diario](docs/RETO_DIARIO.md): reglas, palabra de cada día y pasos antes de publicar.
 - [Repaso](docs/REPASO.md): palabras perdidas, reintento y cómo cuentan para el nivel.
 

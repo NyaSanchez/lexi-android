@@ -88,6 +88,17 @@ interface ProgressDao {
     )
     fun observeDailyGame(owner: String, prefix: String): Flow<SavedGame?>
 
+    /** Historial en orden, para calcular las pistas ganadas y gastadas (HintRules). */
+    @Query(
+        """
+        SELECT sessionId, entryId, answerLanguage, won, streakDay, hintsSpent
+        FROM completed_games INNER JOIN game_records USING (sessionId)
+        WHERE ownerId = :owner
+        ORDER BY completedAt ASC, sessionId ASC
+    """
+    )
+    fun observeHintGames(owner: String): Flow<List<HintGame>>
+
     @Query("SELECT COUNT(*) FROM game_records WHERE ownerId = :owner AND dayStatus = 'PENDING'")
     fun observePendingDays(owner: String): Flow<Int>
 

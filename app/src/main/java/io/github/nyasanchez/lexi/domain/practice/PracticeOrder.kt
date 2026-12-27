@@ -69,8 +69,9 @@ object PracticeOrder {
 
     /**
      * Indica si se retoma la sesión recordada en el teléfono: una palabra sin resultado guardado,
-     * o una que se está repitiendo y tiene intentos a medias.
+     * o una que se está repitiendo y tiene intentos o pistas a medias.
      */
-    fun canResume(entryId: String, attempts: Int, finished: Boolean, words: PlayedWords): Boolean =
-        entryId !in words.played || (attempts > 0 && !finished)
+    fun canResume(
+        entryId: String, attempts: Int, finished: Boolean, words: PlayedWords, usedHints: Boolean = false,
+    ): Boolean = entryId !in words.played || ((attempts > 0 || usedHints) && !finished)
 }

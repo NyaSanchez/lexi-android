@@ -54,6 +54,16 @@ data class ProgressSummary(val total: Long, val wins: Long, val losses: Long, va
 /** Una palabra jugada en un modo; `won` indica si se acertó al menos una vez. */
 data class PlayedEntry(val entryId: String, val answerLanguage: String, val won: Boolean)
 
+/** Lo que una partida aporta al cálculo de las pistas. */
+data class HintGame(
+    val sessionId: String,
+    val entryId: String,
+    val answerLanguage: String,
+    val won: Boolean,
+    val streakDay: String?,
+    val hintsSpent: Int,
+)
+
 /** Una palabra acertada en un modo: `answerLanguage` es el nombre de VocabularyLanguage. */
 data class WonEntry(val entryId: String, val answerLanguage: String)
 

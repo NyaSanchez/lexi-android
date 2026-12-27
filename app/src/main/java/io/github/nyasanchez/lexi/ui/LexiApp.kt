@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.nyasanchez.lexi.R
+import io.github.nyasanchez.lexi.data.progress.PracticeSessionStore
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
 import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
 import io.github.nyasanchez.lexi.domain.review.ReviewItem
@@ -75,6 +76,7 @@ fun LexiApp() {
         onPauseOrDispose { }
     }
     val history by progressModel.history.collectAsStateWithLifecycle()
+    val hintBalance by progressModel.hints.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: MainDestination.HOME.route
@@ -139,6 +141,12 @@ fun LexiApp() {
                 val dailyInProgress = remember(daily) {
                     (daily as? DailyUiState.Ready)?.let { hasDailyInProgress(context, it.owner, it.challenge.date) } == true
                 }
+                // Las pistas de palabras a medias ya se gastaron, aunque la partida no esté en el historial.
+                val hintsLeft = remember(hintBalance, history?.owner) {
+                    hintBalance?.let { total ->
+                        history?.let { (total - PracticeSessionStore(context).hintsInProgress(it.owner)).coerceAtLeast(0) }
+                    }
+                }
                 HomeScreen(
                     selectedMode = selectedMode,
                     selectedLevel = selectedLevel,
@@ -148,6 +156,7 @@ fun LexiApp() {
                     streakPending = currentStreakState.pending,
                     daily = daily,
                     dailyInProgress = dailyInProgress,
+                    hints = hintsLeft,
                     nextWordInMillis = progressModel::nextWordInMillis,
                     onOpenDaily = { date -> navController.navigate("daily/$date") { launchSingleTop = true } },
                     onRetryDaily = progressModel::refresh,
@@ -255,6 +264,7 @@ fun LexiApp() {
                     levels = levelStatuses?.get(practiceMode.answerLanguage).orEmpty(),
                     owner = practiceHistory.owner,
                     words = practiceHistory.wordsFor(practiceMode.answerLanguage),
+                    hintBalance = hintBalance,
                     onGoBack = { navController.popBackStack() },
                     saveState = currentSave,
                     onSave = progressModel::save,

@@ -3,6 +3,7 @@ package io.github.nyasanchez.lexi.data.progress
 import android.content.Context
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
 import io.github.nyasanchez.lexi.domain.game.WordGame
+import io.github.nyasanchez.lexi.domain.hints.UsedHints
 
 /**
  * Recuerda dónde se quedó la persona en cada modo y nivel. Los resultados terminados siguen en Room.
@@ -30,6 +31,8 @@ class PracticeSessionStore(context: Context) {
         val sessionId: String,
         val completedAt: Long,
         val zoneId: String,
+        /** Pistas usadas en la palabra a medias (UsedHints.encode). */
+        val hints: String = "",
     )
 
     fun load(modeId: String): Session? = try {
@@ -42,6 +45,7 @@ class PracticeSessionStore(context: Context) {
             entryId, attempts, sessionId,
             prefs.getLong("$modeId.completedAt", 0L),
             prefs.getString("$modeId.zone", "").orEmpty(),
+            prefs.getString("$modeId.hints", "").orEmpty(),
         )
     } catch (_: Exception) {
         null // datos corruptos: se empieza desde la primera palabra
@@ -54,8 +58,21 @@ class PracticeSessionStore(context: Context) {
             .putString("$modeId.attempts", session.attempts.joinToString(","))
             .putLong("$modeId.completedAt", session.completedAt)
             .putString("$modeId.zone", session.zoneId)
+            .putString("$modeId.hints", session.hints)
             .apply()
     }
+
+    private fun belongsTo(key: String, owner: String): Boolean =
+        if (owner == GameRecord.GUEST) '/' !in key else key.startsWith(prefix(owner))
+
+    /** Pistas gastadas en palabras sin terminar, que todavía no están en el historial. */
+    fun hintsInProgress(owner: String, except: String? = null): Int = prefs.all.keys
+        .filter { it.endsWith(".hints") && belongsTo(it, owner) }
+        .map { it.removeSuffix(".hints") }
+        .filter { it != except }
+        .mapNotNull { load(it) }
+        .filter { it.completedAt == 0L }
+        .sumOf { UsedHints.decode(it.hints).cost }
 
     /**
      * Pasa las palabras a medias de un dueño a otro, igual que sus partidas al iniciar sesión o borrar la cuenta.
@@ -64,7 +81,7 @@ class PracticeSessionStore(context: Context) {
     fun move(from: String, to: String) {
         val source = prefix(from)
         val saved = prefs.all
-        val own = saved.filterKeys { if (from == GameRecord.GUEST) '/' !in it else it.startsWith(source) }
+        val own = saved.filterKeys { belongsTo(it, from) }
         if (own.isEmpty()) return
         val edit = prefs.edit()
         own.forEach { (key, value) ->

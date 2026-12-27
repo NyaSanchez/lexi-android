@@ -74,5 +74,5 @@ Sin `app/google-services.json` la app compila y funciona, pero no muestra el ini
 - `domain/practice/PracticeOrder.kt`: palabra en la que continúa la práctica, con pruebas unitarias.
 - `data/time/ServerClock.kt`: hora del servidor.
 - `data/account/`: sesión, copia en la nube y coordinación.
-- `data/progress/GameRecord.kt`: dueño, día verificado y estado de subida de cada partida (base de datos versión 2).
+- `data/progress/GameRecord.kt`: dueño, día verificado, [pistas](PISTAS.md) gastadas y estado de subida de cada partida (base de datos versión 3).
 - `ui/AccountCard.kt`: tarjeta de cuenta en Progreso.

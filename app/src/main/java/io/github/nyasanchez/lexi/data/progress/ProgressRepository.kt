@@ -17,11 +17,13 @@ class ProgressRepository(private val dao: ProgressDao, private val clock: Server
     fun observeWonEntries(owner: String): Flow<List<WonEntry>> = dao.observeWonEntries(owner)
     fun observePlayedEntries(owner: String): Flow<List<PlayedEntry>> = dao.observePlayedEntries(owner)
     fun observeReviewEntries(owner: String): Flow<List<ReviewEntry>> = dao.observeReviewEntries(owner)
+    fun observeHintGames(owner: String): Flow<List<HintGame>> = dao.observeHintGames(owner)
     fun observeDailyGame(owner: String, date: LocalDate): Flow<SavedGame?> =
         dao.observeDailyGame(owner, DailyChallenges.sessionPrefix(date))
 
     /** Guarda la partida siempre, con o sin Internet. El día de la racha nunca sale de la fecha del teléfono. */
-    suspend fun save(game: SavedGame, owner: String) = dao.saveOnce(game, recordFor(game, owner))
+    suspend fun save(game: SavedGame, owner: String, hintsSpent: Int = 0) =
+        dao.saveOnce(game, recordFor(game, owner).copy(hintsSpent = hintsSpent))
 
     private fun recordFor(game: SavedGame, owner: String): GameRecord {
         if (!game.won) return GameRecord(game.sessionId, owner)

@@ -28,7 +28,7 @@ class ProgressDatabaseTest {
     private val name = "lexi-test-${UUID.randomUUID()}.db"
     private lateinit var database: ProgressDatabase
     private fun open() = Room.databaseBuilder(context, ProgressDatabase::class.java, name)
-        .addMigrations(ProgressDatabase.MIGRATION_1_2).build()
+        .addMigrations(ProgressDatabase.MIGRATION_1_2, ProgressDatabase.MIGRATION_2_3).build()
     private fun game(id: String = "one", spanish: Boolean = false, won: Boolean = true): SavedGame {
         val exercise = requireNotNull(LocalVocabularyRepository().findById("house"))
             .exerciseFor(if (spanish) VocabularyLanguage.SPANISH else VocabularyLanguage.ENGLISH)
@@ -103,6 +103,15 @@ class ProgressDatabaseTest {
         assertEquals(1L, database.progressDao().snapshot().summary.wins)
         assertEquals(listOf("2026-10-30"), database.progressDao().observeWinningDays("").first())
         assertEquals("LEGACY", database.progressDao().findRecord("old")?.dayStatus)
+        assertEquals(0, database.progressDao().findRecord("old")?.hintsSpent)
+    }
+
+    @Test fun spentHintsAreReadInTheOrderTheGamesWerePlayed() = runBlocking {
+        val dao = database.progressDao()
+        dao.saveOnce(game("b"), GameRecord("b", hintsSpent = 3))
+        dao.saveOnce(game("a"))
+        dao.saveOnce(game("other"), GameRecord("other", ownerId = "account", hintsSpent = 1))
+        assertEquals(listOf("a" to 0, "b" to 3), dao.observeHintGames("").first().map { it.sessionId to it.hintsSpent })
     }
 
     @Test fun aLostWordIsPendingUntilItIsWonInThatSameMode() = runBlocking {

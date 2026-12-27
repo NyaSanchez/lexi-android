@@ -102,7 +102,7 @@ class CloudProgress(context: Context, private val dao: ProgressDao) {
         "streakDay" to record.streakDay,
         "dayStatus" to record.dayStatus,
         "syncedAt" to FieldValue.serverTimestamp(),
-    )
+    ) + if (record.hintsSpent > 0) mapOf("hintsSpent" to record.hintsSpent) else emptyMap()
 
     /** Un documento incompleto o alterado se ignora en lugar de interrumpir la sincronización. */
     private fun toGame(document: DocumentSnapshot, owner: String): Pair<SavedGame, GameRecord>? = runCatching {
@@ -123,6 +123,7 @@ class CloudProgress(context: Context, private val dao: ProgressDao) {
             streakDay = document.getString("streakDay")?.let { LocalDate.parse(it).toString() },
             dayStatus = DayStatus.valueOf(requireNotNull(document.getString("dayStatus"))).name,
             uploaded = true,
+            hintsSpent = document.getLong("hintsSpent")?.toInt() ?: 0,
         )
     }.getOrNull()
 

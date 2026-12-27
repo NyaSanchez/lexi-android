@@ -69,6 +69,9 @@ import io.github.nyasanchez.lexi.domain.game.GameStatus
 import io.github.nyasanchez.lexi.domain.game.GuessError
 import io.github.nyasanchez.lexi.domain.game.SubmissionResult
 import io.github.nyasanchez.lexi.domain.game.WordGame
+import io.github.nyasanchez.lexi.domain.hints.HintRules
+import io.github.nyasanchez.lexi.domain.hints.HintType
+import io.github.nyasanchez.lexi.domain.hints.UsedHints
 import io.github.nyasanchez.lexi.ui.theme.LexiTheme
 
 internal val AttemptsSaver = listSaver<List<String>, String>(save = { it }, restore = { it.toList() })
@@ -80,9 +83,10 @@ fun PracticeScreen(
     levels: List<LevelStatus>,
     owner: String,
     words: PlayedWords,
+    hintBalance: Int?,
     onGoBack: () -> Unit,
     saveState: SaveUiState,
-    onSave: (SavedGame) -> Unit,
+    onSave: (game: SavedGame, hintsSpent: Int) -> Unit,
     onSwitchLevel: (VocabularyLevel) -> Unit,
 ) {
     // Solo las palabras del nivel elegido, en el orden de este modo: primero el subnivel más sencillo (A1, B1, C1).
@@ -103,7 +107,8 @@ fun PracticeScreen(
     // Lo recordado en el teléfono solo vale si esa palabra sigue pendiente según las partidas guardadas.
     fun resumable() = store.load(sessionKey)?.takeIf {
         it.entryId in entryIds &&
-            PracticeOrder.canResume(it.entryId, it.attempts.size, finished = it.completedAt > 0, words = words)
+            PracticeOrder.canResume(it.entryId, it.attempts.size, finished = it.completedAt > 0, words = words,
+                usedHints = it.hints.isNotEmpty())
     }
 
     // Se continúa la palabra a medias; si no hay ninguna, la primera que falte por jugar en este modo y nivel.
@@ -138,11 +143,15 @@ fun PracticeScreen(
     var completedAt by rememberSaveable(mode.id, entry.id) { mutableLongStateOf(saved()?.completedAt ?: 0L) }
     var completedZone by rememberSaveable(mode.id, entry.id) { mutableStateOf(saved()?.zoneId ?: "") }
 
-    // Cada cambio de palabra o de intentos queda guardado para poder continuar después.
-    LaunchedEffect(sessionKey, entry.id, attempts, sessionId, completedAt, completedZone) {
+    // Las pistas se guardan con la palabra a medias: salir no las devuelve.
+    var hintsText by rememberSaveable(mode.id, entry.id) { mutableStateOf(saved()?.hints.orEmpty()) }
+    val usedHints = UsedHints.decode(hintsText)
+
+    // Cada cambio de palabra, intentos o pistas queda guardado para poder continuar después.
+    LaunchedEffect(sessionKey, entry.id, attempts, sessionId, completedAt, completedZone, hintsText) {
         store.save(
             sessionKey,
-            PracticeSessionStore.Session(entry.id, attempts, sessionId, completedAt, completedZone),
+            PracticeSessionStore.Session(entry.id, attempts, sessionId, completedAt, completedZone, hintsText),
         )
     }
 
@@ -157,7 +166,24 @@ fun PracticeScreen(
         else -> SaveStatus.SAVING
     }
     LaunchedEffect(completedGame) {
-        completedGame?.let(onSave)
+        completedGame?.let { onSave(it, usedHints.cost) }
+    }
+
+    val spentElsewhere = remember(sessionKey, entry.id, hintBalance) { store.hintsInProgress(owner, except = sessionKey) }
+    val hintState = hintBalance?.let { balance ->
+        val available = (balance - spentElsewhere - usedHints.cost).coerceAtLeast(0)
+        val example = remember(exercise) { HintRules.hideAnswer(exercise.example, exercise.answer) }
+        HintUiState(
+            available = available,
+            example = example.takeIf { usedHints.example },
+            letters = usedHints.letters.filter { it in exercise.answer.indices }
+                .associateWith { exercise.answer[it].uppercaseChar() },
+            wordLength = state.wordLength,
+            limitReached = usedHints.count >= HintRules.MAX_PER_WORD,
+            canShowExample = !usedHints.example && example != null && HintRules.canPay(HintType.EXAMPLE, usedHints, available),
+            canRevealLetter = HintRules.canPay(HintType.LETTER, usedHints, available) &&
+                HintRules.nextLetter(state.wordLength, state.guesses, usedHints) != null,
+        )
     }
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
@@ -215,10 +241,23 @@ fun PracticeScreen(
         },
         onGoBack = ::requestExit,
         saveStatus = saveStatus,
-        onRetrySave = { completedGame?.let(onSave) },
+        onRetrySave = { completedGame?.let { onSave(it, usedHints.cost) } },
         levelStatus = levelStatus,
         nextLevel = nextLevel,
         onSwitchLevel = onSwitchLevel,
+        hints = hintState,
+        onUseHint = { type ->
+            // Se comprueba otra vez con el estado más reciente, por si se pulsa dos veces seguidas.
+            val current = UsedHints.decode(hintsText)
+            val left = (hintBalance ?: 0) - spentElsewhere - current.cost
+            if (HintRules.canPay(type, current, left)) {
+                hintsText = when (type) {
+                    HintType.EXAMPLE -> current.copy(example = true)
+                    HintType.LETTER -> HintRules.nextLetter(state.wordLength, state.guesses, current)
+                        ?.let { current.copy(letters = current.letters + it) } ?: current
+                }.encode()
+            }
+        },
     )
     if (showExitDialog) {
         AlertDialog(
@@ -260,6 +299,8 @@ internal fun PracticeContent(
     nextLevel: VocabularyLevel? = null,
     onSwitchLevel: (VocabularyLevel) -> Unit = {},
     @StringRes backLabel: Int = R.string.back_home,
+    hints: HintUiState? = null,
+    onUseHint: (HintType) -> Unit = {},
 ) {
     if (state.status != GameStatus.IN_PROGRESS && showResult) {
         PracticeResultScreen(
@@ -335,6 +376,7 @@ internal fun PracticeContent(
                     GuessBoard(state, input, errorText, onSubmit)
                     if (state.status == GameStatus.IN_PROGRESS) {
                         GuessSubmit(mode, state.wordLength, errorText, onSubmit)
+                        if (hints != null) HintPanel(hints, onUseHint)
                     } else {
                         Text(stringResource(if (state.status == GameStatus.WON) R.string.game_won else R.string.game_lost),
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
