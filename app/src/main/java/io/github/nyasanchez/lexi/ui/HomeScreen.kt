@@ -269,17 +269,13 @@ fun UpdateNoticeDialog(onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(text = "Si habías completado algún modo antes de la actualización, resuelve una palabra y podrás acceder al siguiente nivel.")
-
-                Spacer(modifier = Modifier.height(4.dp))
-
                 Text(text = "Novedades de esta versión:", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
 
                 // Lista de cambios
-                BulletPoint("Nuevos Niveles de Vocabulario organizados por dificultad (A1, A2, B1, etc.).")
-                BulletPoint("Tutorial interactivo paso a paso para nuevos usuarios o para usuarios que vuelven a jugar.")
-                BulletPoint("Ya no se escribe en un cuadro de texto, si no, directamente en los cuadros.")
-                BulletPoint("Se habilitó la zona de repasos, ahora podrás volver a intentarlo.")
+                BulletPoint("Reto diario: una palabra nueva cada día, igual para todos. Puedes retar a tus amigos.")
+                BulletPoint("Cuenta de Google: inicia sesión en Progreso para guardar tu avance y recuperarlo en otro teléfono.")
+                BulletPoint("Rachas verificadas: el día se confirma por Internet, con la hora de la Ciudad de México.")
+                BulletPoint("Inicio más sencillo: elige el modo y el nivel desde listas desplegables.")
             }
         },
         confirmButton = {

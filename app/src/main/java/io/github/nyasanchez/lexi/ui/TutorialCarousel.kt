@@ -23,7 +23,7 @@ import io.github.nyasanchez.lexi.R
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TutorialCarousel(onDismiss: () -> Unit) {
-    val pagerState = rememberPagerState(pageCount = { 6 })
+    val pagerState = rememberPagerState(pageCount = { 7 })
 
     Box(
         modifier = Modifier
@@ -73,11 +73,16 @@ fun TutorialCarousel(onDismiss: () -> Unit) {
                         iconRes = R.drawable.ic_progress
                     )
                     4 -> TutorialPage(
+                        title = "Reto diario",
+                        description = "Cada día hay una palabra nueva, igual para todos. Tienes seis intentos y solo puedes jugarla una vez.\n\nLa dificultad aumenta de lunes a domingo. Al terminar, ¡reta a un amigo!\n\nNOTA. Necesitas Internet para conocer la palabra del día.",
+                        iconRes = R.drawable.ic_difficult
+                    )
+                    5 -> TutorialPage(
                         title = "Mantén tu racha",
                         description = "Completa tu práctica diaria para sumar días a tu racha de estudio. ¡No te rindas!",
                         iconRes = R.drawable.ic_flame
                     )
-                    5 -> TutorialPage(
+                    6 -> TutorialPage(
                         title = "Botón de Actualizaciones",
                         description = "En la parte superior derecha de la pantalla, aparecerá un símbolo que al seleccionar te mencionará todas las actualizaciones de la última versión.",
                         iconRes = R.drawable.ic_warning_update
@@ -116,8 +121,7 @@ fun TutorialCarousel(onDismiss: () -> Unit) {
                     .height(56.dp),
                 shape = RoundedCornerShape(14.dp)
             ) {
-                // Corregido a 5 para que coincida con la última página
-                val buttonText = if (pagerState.currentPage == 5) "¡Empezar a jugar!" else "Omitir tutorial"
+                val buttonText = if (pagerState.currentPage == pagerState.pageCount - 1) "¡Empezar a jugar!" else "Omitir tutorial"
                 Text(text = buttonText, style = MaterialTheme.typography.titleMedium)
             }
         }
