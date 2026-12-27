@@ -86,6 +86,8 @@ AGP 9 incorpora el soporte de Kotlin. Las dependencias se centralizan en `gradle
 
 ## Novedades recientes
 
+*   **Reto diario:** una palabra por día, igual para todas las personas, con dificultad creciente de lunes a domingo e idioma alternado.
+*   **Inicio más corto:** el modo y el nivel se eligen en listas desplegables.
 *   **Niveles de Vocabulario:** Nuevo sistema de progresión y jerarquía que clasifica las palabras por nivel del Marco Común Europeo (A1 a C2). La interfaz muestra tres niveles de 100 palabras y habilita el siguiente al acertar el 70 % del anterior, con progreso independiente por modo.
 *   **Tutorial Interactivo (Onboarding):** Implementación de un carrusel de bienvenida nativo utilizando HorizontalPager de Jetpack Compose Foundation.
     *   Construido íntegramente con componentes Composable (Surface, Icon, Text), eliminando la dependencia de imágenes estáticas y reduciendo el peso final.
@@ -111,6 +113,7 @@ AGP 9 incorpora el soporte de Kotlin. Las dependencias se centralizan en `gradle
 - [Resultado y aprendizaje](docs/RESULTADO_APRENDIZAJE.md): ejemplos bilingües y revisión de intentos.
 - [Guardado de progreso](docs/GUARDADO_PROGRESO.md): persistencia, contadores, errores y comprobación del avance actual.
 - [Cuenta y racha verificada](docs/CUENTA_Y_RACHA.md): inicio de sesión con Google, sincronización, hora del servidor y configuración de Firebase.
+- [Reto diario](docs/RETO_DIARIO.md): reglas, palabra de cada día y pasos antes de publicar.
 - [Repaso](docs/REPASO.md): palabras perdidas, reintento y cómo cuentan para el nivel.
 
 ## Referencia de diseño
@@ -149,12 +152,14 @@ app/
     java/io/github/nyasanchez/lexi/
       MainActivity.kt
       data/vocabulary/InitialVocabulary.kt
+      data/vocabulary/DailyVocabulary.kt
       data/vocabulary/VocabularyEntry.kt
       data/vocabulary/LocalVocabularyRepository.kt
       data/progress/SavedGame.kt
       data/progress/ProgressDao.kt
       data/progress/ProgressDatabase.kt
       data/progress/ProgressRepository.kt
+      domain/daily/DailyChallenge.kt
       domain/game/WordGame.kt
       domain/game/GameState.kt
       domain/game/GuessInput.kt
@@ -163,6 +168,8 @@ app/
       domain/level/LevelStatus.kt
       ui/LexiApp.kt
       ui/HomeScreen.kt
+      ui/HomeControls.kt
+      ui/DailyChallengeScreen.kt
       ui/PracticeMode.kt
       ui/PracticeScreen.kt
       ui/PracticeResultScreen.kt

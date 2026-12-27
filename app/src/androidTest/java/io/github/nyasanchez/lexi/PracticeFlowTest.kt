@@ -32,7 +32,10 @@ class PracticeFlowTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun start(spanish: Boolean = false) {
-        if (spanish) compose.onNodeWithText(compose.activity.getString(PracticeMode.SPANISH.title)).performScrollTo().performClick()
+        if (spanish) {
+            compose.onNodeWithTag("mode_combo").performScrollTo().performClick()
+            compose.onNodeWithTag("mode_combo_${PracticeMode.SPANISH.ordinal}").performClick()
+        }
         compose.onNodeWithText("Empezar").performScrollTo().performClick()
     }
 

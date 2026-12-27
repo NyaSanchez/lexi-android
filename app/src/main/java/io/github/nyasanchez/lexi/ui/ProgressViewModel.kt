@@ -15,6 +15,8 @@ import io.github.nyasanchez.lexi.data.progress.ProgressSnapshot
 import io.github.nyasanchez.lexi.data.progress.SavedGame
 import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLanguage
+import io.github.nyasanchez.lexi.domain.daily.DailyChallenge
+import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
 import io.github.nyasanchez.lexi.domain.level.LevelRules
 import io.github.nyasanchez.lexi.domain.level.LevelStatus
 import io.github.nyasanchez.lexi.domain.practice.PracticeHistory
@@ -25,8 +27,13 @@ import io.github.nyasanchez.lexi.domain.streak.StreakState
 import io.github.nyasanchez.lexi.domain.time.StreakCalendar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +63,20 @@ data class AccountUiState(
     val working: Boolean = false,
     val failed: Boolean = false,
 )
+
+/** Resultado guardado del reto de un día; `game` es null si esa cuenta todavía no lo termina. */
+data class DailyPlay(val owner: String, val game: SavedGame?)
+
+sealed interface DailyUiState {
+    data object Loading : DailyUiState
+
+    /** Sin la hora del servidor no se sabe qué palabra toca. */
+    data object NeedsConnection : DailyUiState
+
+    /** El reto todavía no empieza. */
+    data object Unavailable : DailyUiState
+    data class Ready(val challenge: DailyChallenge, val owner: String, val result: SavedGame?) : DailyUiState
+}
 
 data class SaveUiState(val sessionId: String = "", val status: SaveStatus = SaveStatus.IDLE)
 
@@ -116,6 +137,39 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
     ) { days, pending, day -> StreakRules.calculate(days.map { LocalDate.parse(it) }, day, pending > 0) }
         .stateIn(viewModelScope, SharingStarted.Lazily, StreakState(0, false))
 
+    /** Hay una consulta de la hora en curso. */
+    private val checkingTime = MutableStateFlow(true)
+
+    /** Día en la Ciudad de México según el servidor; null si aún no hay hora verificada. Nota el cambio de medianoche. */
+    private val verifiedDay: Flow<LocalDate?> = flow {
+        while (true) {
+            val day = sync.clock.nowMillis()?.let(StreakCalendar::dayOf)
+            emit(day)
+            delay(if (day == null) 1_000 else 15_000)
+        }
+    }.distinctUntilChanged()
+
+    /** Reto de hoy. A diferencia de la racha, nunca usa la fecha del teléfono. */
+    val daily: StateFlow<DailyUiState> = verifiedDay.flatMapLatest { day ->
+        val challenge = day?.let { DailyChallenges.forDate(it) }
+        when {
+            day == null -> checkingTime.map { if (it) DailyUiState.Loading else DailyUiState.NeedsConnection }
+            challenge == null -> flowOf(DailyUiState.Unavailable)
+            else -> dailyPlay(day).map { DailyUiState.Ready(challenge, it.owner, it.game) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DailyUiState.Loading)
+
+    fun dailyPlay(date: LocalDate): Flow<DailyPlay> = owner.flatMapLatest { id ->
+        repository.observeDailyGame(id, date).map { DailyPlay(id, it) }
+    }
+
+    /** Milisegundos hasta el reto siguiente al de esa fecha; null sin hora verificada o si ya está disponible. */
+    fun nextWordInMillis(date: LocalDate): Long? {
+        val now = sync.clock.nowMillis() ?: return null
+        val next = date.plusDays(1).atStartOfDay(StreakCalendar.zone).toInstant().toEpochMilli()
+        return (next - now).takeIf { it > 0 }
+    }
+
     private val accountAction = MutableStateFlow(AccountUiState(available = sync.account.available))
     val account: StateFlow<AccountUiState> = combine(
         accountAction, sync.account.user, sync.status, sync.lastOwner,
@@ -140,6 +194,7 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
     /** Al abrir la app, recuperar Internet o terminar una partida: confirma días y sincroniza. */
     fun refresh() {
         today.value = currentDay()
+        checkingTime.value = true
         viewModelScope.launch {
             try {
                 sync.refresh()
@@ -148,6 +203,7 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
             } catch (_: Exception) {
                 // El progreso ya está guardado en el teléfono; se reintenta en la siguiente ocasión.
             }
+            checkingTime.value = false
             today.value = currentDay()
         }
     }

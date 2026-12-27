@@ -5,6 +5,17 @@
     <string name="nav_progress">Progreso</string>
     <string name="home_title">Tu práctica de hoy</string>
     <string name="daily_goal">Acierta una palabra para completar el día.</string>
+    <string name="daily_challenge_title">Reto diario</string>
+    <string name="daily_challenge_description">Una palabra nueva para todos, seis intentos. %1$s.</string>
+    <string name="daily_challenge_play">Jugar reto</string>
+    <string name="daily_challenge_continue">Continuar reto</string>
+    <string name="daily_challenge_won">Reto completado</string>
+    <string name="daily_challenge_done">Reto terminado</string>
+    <string name="daily_challenge_lost">Esta vez no acertaste. Mañana hay otra palabra.</string>
+    <string name="daily_challenge_next">Próxima palabra en %1$d h %2$d min</string>
+    <string name="daily_challenge_share">Retar a un amigo</string>
+    <string name="daily_challenge_loading">Buscando la palabra de hoy…</string>
+    <string name="daily_challenge_offline">Conéctate a Internet para saber qué palabra toca hoy.</string>
     <string name="practice_mode_title">Modo de práctica</string>
     <string name="mode_spanish_definition">Definición en español</string>
     <string name="mode_english_definition">English definition</string>
@@ -26,7 +37,6 @@
     <string name="level_goal_reached">Meta alcanzada</string>
     <string name="level_completed">Nivel completado</string>
     <string name="level_sublevel_progress">%1$s · %2$d/%3$d</string>
-    <string name="level_state_locked">Bloqueado</string>
     <string name="practice_level_label">Nivel %1$s · %2$s</string>
     <string name="level_goal_title">¡Meta alcanzada en %1$s!</string>
     <string name="level_goal_description">Acertaste %1$d de %2$d palabras. Ya puedes pasar a %3$s o seguir aquí hasta terminar este nivel.</string>

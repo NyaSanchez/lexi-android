@@ -23,8 +23,8 @@ La regla vive en `domain/level/LevelRules.kt` y tiene pruebas en `LevelRulesTest
 
 ## Lo que ve la persona
 
-- **Inicio:** tres tarjetas de nivel con su progreso y el avance por subnivel (por ejemplo `A1 · 12/50`).
-  Las tarjetas bloqueadas muestran lo que falta del nivel anterior, por ejemplo «42 de 70 para desbloquear», y no se pueden elegir.
+- **Inicio:** lista desplegable con los tres niveles. Debajo se ve el avance del nivel elegido y de sus subniveles (por ejemplo `A1 · 12/50`).
+  Los niveles bloqueados muestran lo que falta del nivel anterior, por ejemplo «42 de 70 para desbloquear», y no se pueden elegir.
 - **Práctica:** carga solo las palabras del nivel elegido. El contador es «Palabra X de 100» dentro del nivel y la tarjeta de definición indica el subnivel, por ejemplo «Nivel Básico · A1».
 - **Al alcanzar el 70 %:** al acertar una palabra aparece una tarjeta con dos opciones: *Pasar a Intermedio* o *Seguir en Básico* hasta terminar las 100 palabras.
   Al acertar todas, la tarjeta felicita por completar el nivel.

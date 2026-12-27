@@ -191,6 +191,11 @@ Estas pruebas no tienen videos ni capturas adjuntas. Por eso no se marcan como *
 | [QA-17](#qa-17-funcionamiento-sin-configuración-de-firebase) | Funcionamiento sin configuración de Firebase | D02 / 34 | 0.2.1 (3) | Ejecutado, sin evidencia |
 | [QA-18](#qa-18-pruebas-unitarias) | Pruebas unitarias | Android Studio | 0.2.1 (3) | Ejecutado, sin evidencia |
 | [QA-19](#qa-19-migración-y-actualización-desde-google-play) | Migración y actualización desde Google Play | Por definir | 0.2.0 (2) → siguiente publicación | Pendiente |
+| QA-20 | Reto diario: partida y resultado | Por definir | Rama `feat/reto-diario` | Pendiente |
+| QA-21 | Reto diario: compartir | Por definir | Rama `feat/reto-diario` | Pendiente |
+| QA-22 | Reto diario: hora y conexión | Por definir | Rama `feat/reto-diario` | Pendiente |
+| QA-23 | Reto diario: misma cuenta en otro teléfono | Por definir | Rama `feat/reto-diario` | Pendiente |
+| QA-24 | Listas desplegables de Inicio | Por definir | Rama `feat/reto-diario` | Pendiente |
 
 ### QA-09. Inicio de sesión y sincronización
 
@@ -341,3 +346,63 @@ Estas pruebas no tienen videos ni capturas adjuntas. Por eso no se marcan como *
 | Resultado esperado | Se conservan historial, niveles y racha; el inicio de sesión funciona en la versión de Google Play y las pruebas de la base de datos terminan sin fallas. |
 | Resultado observado | Sin ejecutar. |
 | Estado / incidencia | Pendiente; realizar en la prueba cerrada antes de publicar para todas las personas. |
+
+### QA-20. Reto diario: partida y resultado
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/reto-diario`. |
+| Precondición | Internet y el reto del día sin jugar. |
+| Pasos | 1. Abrir Inicio y pulsar **Jugar reto**. 2. Enviar un intento, volver a Inicio y pulsar **Continuar reto**. 3. Terminar la partida y abrir el resultado. 4. Cerrar la app y volver a abrirla. 5. Revisar Progreso y los niveles. |
+| Resultado esperado | El intento se conserva. El resultado muestra la solución y el tiempo para la próxima palabra; al reabrir, Inicio ofrece solo ver el resultado. La partida aparece en Progreso y no cambia el avance de los niveles. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-21. Reto diario: compartir
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/reto-diario`. |
+| Precondición | Reto del día terminado. |
+| Pasos | 1. Pulsar **Retar a un amigo**. 2. Enviar el texto a una app de mensajes. |
+| Resultado esperado | El texto indica si se resolvió y en cuántos intentos, e incluye la definición, el número de letras y el idioma, sin la palabra. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-22. Reto diario: hora y conexión
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/reto-diario`. |
+| Precondición | Teléfono recién reiniciado en modo avión. |
+| Pasos | 1. Abrir Lexi y revisar la tarjeta del reto. 2. Conectarse a Internet. 3. Adelantar un día la fecha del teléfono y volver a Lexi. |
+| Resultado esperado | Sin conexión se pide Internet. Al conectarse aparece el reto. Cambiar la fecha del teléfono no cambia la palabra. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-23. Reto diario: misma cuenta en otro teléfono
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/reto-diario`. |
+| Precondición | Dos teléfonos con la misma cuenta; reto terminado y sincronizado en el primero. |
+| Pasos | 1. Abrir Lexi en el segundo teléfono y esperar la sincronización. 2. Abrir el reto. |
+| Resultado esperado | El reto aparece terminado y muestra su resultado, sin tablero. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |
+
+### QA-24. Listas desplegables de Inicio
+
+| Campo | Registro |
+| --- | --- |
+| Dispositivo / API | Por definir. |
+| Versión | Rama `feat/reto-diario`. |
+| Precondición | Al menos un nivel bloqueado. |
+| Pasos | 1. Abrir las listas de modo y nivel y elegir otra opción. 2. Intentar elegir un nivel bloqueado. 3. Empezar una práctica. 4. Repetir con texto grande y tema oscuro. |
+| Resultado esperado | La práctica usa el modo y nivel elegidos. El nivel bloqueado muestra cuánto falta y no se puede elegir. No hay textos cortados. |
+| Resultado observado | Sin ejecutar. |
+| Estado / incidencia | Pendiente |

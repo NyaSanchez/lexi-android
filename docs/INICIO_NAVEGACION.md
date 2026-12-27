@@ -63,6 +63,10 @@ Añade estados vacíos y adapta los colores al tema claro y oscuro.
 
 Añadir a la descripción únicamente las comprobaciones realmente realizadas. Después del commit, usar Push origin y revisar el registro en GitHub.
 
+## Selección de modo y nivel
+
+Desde diciembre de 2026, el modo y el nivel se eligen en listas desplegables (`ComboBox` en `ui/HomeControls.kt`) en lugar de tarjetas con botones de radio. La lista muestra la opción actual; al pulsarla aparecen las demás, y los niveles bloqueados indican cuánto falta para abrirlos. Encima está la tarjeta del [Reto diario](RETO_DIARIO.md).
+
 ## Inyección de progreso global
 
 El host de navegación (LexiApp.kt) ahora extrae el StreakState (que incluye el conteo de la racha y la validación de juego actual) observando el flujo reactivo desde el ProgressViewModel. Este estado se inyecta como parámetro obligatorio en HomeScreen y ProgressScreen, garantizando que toda la interfaz se actualice automáticamente en cuanto la base de datos local registre una nueva victoria.

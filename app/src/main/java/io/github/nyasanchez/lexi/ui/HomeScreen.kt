@@ -1,7 +1,6 @@
 package io.github.nyasanchez.lexi.ui
 
 import android.content.res.Configuration
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,35 +9,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.nyasanchez.lexi.R  
 import io.github.nyasanchez.lexi.data.vocabulary.LocalVocabularyRepository
 import io.github.nyasanchez.lexi.data.vocabulary.VocabularyLevel
+import io.github.nyasanchez.lexi.domain.daily.DailyChallenges
 import io.github.nyasanchez.lexi.domain.level.LevelRules
 import io.github.nyasanchez.lexi.domain.level.LevelStatus
 import io.github.nyasanchez.lexi.ui.theme.LexiTheme
+import java.time.LocalDate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
@@ -63,6 +58,11 @@ fun HomeScreen(
     onLevelSelected: (VocabularyLevel) -> Unit,
     onStart: () -> Unit,
     streakPending: Boolean = false,
+    daily: DailyUiState = DailyUiState.Loading,
+    dailyInProgress: Boolean = false,
+    nextWordInMillis: (LocalDate) -> Long? = { null },
+    onOpenDaily: (LocalDate) -> Unit = {},
+    onRetryDaily: () -> Unit = {},
 ) {
     // 1. Variable local para saber si el usuario ya cerró el tutorial hoy
     var hasDismissedTutorial by rememberSaveable { mutableStateOf(false) }
@@ -101,41 +101,30 @@ fun HomeScreen(
                 UpdateNoticeDialog(onDismiss = { showUpdateNotice = false })
             }
             DailyGoalCard(streak = streak, completedToday = completedToday, pending = streakPending)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = stringResource(R.string.practice_mode_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Column(
-                    modifier = Modifier.selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    PracticeMode.entries.forEach { mode ->
-                        ModeOption(mode = mode, selected = selectedMode == mode, onClick = { onModeSelected(mode) })
-                    }
-                }
-            }
+            DailyChallengeCard(
+                state = daily,
+                inProgress = dailyInProgress,
+                nextWordInMillis = nextWordInMillis,
+                onOpen = { (daily as? DailyUiState.Ready)?.let { onOpenDaily(it.challenge.date) } },
+                onRetry = onRetryDaily,
+            )
+            ComboBox(
+                label = stringResource(R.string.practice_mode_title),
+                options = PracticeMode.entries.map { ComboOption(stringResource(it.title), stringResource(it.subtitle)) },
+                selectedIndex = selectedMode.ordinal,
+                onSelected = { onModeSelected(PracticeMode.entries[it]) },
+                tag = "mode_combo",
+            )
             if (levels.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = stringResource(R.string.level_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                    ComboBox(
+                        label = stringResource(R.string.level_title),
+                        options = levels.mapIndexed { index, status -> levelOption(status, levels.getOrNull(index - 1)) },
+                        selectedIndex = levels.indexOfFirst { it.level == selectedLevel },
+                        onSelected = { onLevelSelected(levels[it].level) },
+                        tag = "level_combo",
                     )
-                    Column(
-                        modifier = Modifier.selectableGroup(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        levels.forEachIndexed { index, status ->
-                            LevelOption(
-                                status = status,
-                                previous = levels.getOrNull(index - 1),
-                                selected = status.level == selectedLevel,
-                                onClick = { onLevelSelected(status.level) },
-                            )
-                        }
-                    }
+                    levels.firstOrNull { it.level == selectedLevel }?.let { LevelProgress(it) }
                 }
             }
             Button(
@@ -187,124 +176,42 @@ private fun DailyGoalCard(streak : Int, completedToday: Boolean, pending: Boolea
     }
 }
 
+/** Un nivel bloqueado indica cuánto falta del nivel anterior para abrirlo, por ejemplo «42 de 70 para desbloquear». */
 @Composable
-private fun ModeOption(mode: PracticeMode, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Surface(
-        shape = shape,
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.clip(shape)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-                .heightIn(min = 80.dp)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            RadioButton(selected = selected, onClick = null)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(mode.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(stringResource(mode.subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+private fun levelOption(status: LevelStatus, previous: LevelStatus?): ComboOption {
+    val title = "${stringResource(status.level.labelRes)} · ${stringResource(status.level.cefrRangeRes)}"
+    return if (!status.unlocked && previous != null) {
+        ComboOption(
+            title = title,
+            detail = stringResource(R.string.level_locked_progress, previous.won, previous.required),
+            enabled = false,
+            state = stringResource(R.string.level_locked_hint, stringResource(previous.level.labelRes), LevelRules.UNLOCK_PERCENT),
+        )
+    } else {
+        ComboOption(title, stringResource(R.string.level_won_progress, status.won, status.total), enabled = status.unlocked)
     }
 }
 
-/**
- * Tarjeta de un nivel. Si está bloqueada muestra cuánto falta del nivel anterior para abrirla
- * (por ejemplo «42 de 70 para desbloquear») y no se puede elegir.
- */
+/** Avance del nivel elegido. El número de palabras acertadas ya aparece en la lista desplegable. */
 @Composable
-private fun LevelOption(status: LevelStatus, previous: LevelStatus?, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    val locked = !status.unlocked
-    val levelName = stringResource(status.level.labelRes)
-    val lockedHint = if (locked && previous != null) {
-        stringResource(R.string.level_locked_hint, stringResource(previous.level.labelRes), LevelRules.UNLOCK_PERCENT)
-    } else null
-    val lockedState = stringResource(R.string.level_state_locked)
+private fun LevelProgress(status: LevelStatus) {
     // stringResource es composable y no puede llamarse dentro del lambda de joinToString.
     val sublevelLabels = status.sublevels.map {
         stringResource(R.string.level_sublevel_progress, it.cefr.name, it.won, it.total)
     }
-
-    Surface(
-        shape = shape,
-        color = when {
-            selected -> MaterialTheme.colorScheme.primaryContainer
-            locked -> MaterialTheme.colorScheme.surfaceVariant
-            else -> MaterialTheme.colorScheme.surface
-        },
-        border = BorderStroke(
-            if (selected) 2.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.clip(shape)
-                .selectable(selected = selected, enabled = !locked, role = Role.RadioButton, onClick = onClick)
-                .semantics { if (locked) stateDescription = lockedHint ?: lockedState }
-                .heightIn(min = 80.dp)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            RadioButton(selected = selected, onClick = null, enabled = !locked)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        levelName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        stringResource(status.level.cefrRangeRes),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (locked && previous != null) {
-                    // Lo que falta es el avance del nivel anterior, no el de este.
-                    LevelProgressBar(previous.won, previous.required)
-                    Text(
-                        stringResource(R.string.level_locked_progress, previous.won, previous.required),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    LevelProgressBar(status.won, status.total)
-                    Text(
-                        stringResource(R.string.level_won_progress, status.won, status.total),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        sublevelLabels.joinToString("   "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    when {
-                        status.completed -> Text(
-                            stringResource(R.string.level_completed),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        status.goalReached -> Text(
-                            stringResource(R.string.level_goal_reached),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LevelProgressBar(status.won, status.total)
+        Text(
+            sublevelLabels.joinToString("   "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (status.completed || status.goalReached) {
+            Text(
+                stringResource(if (status.completed) R.string.level_completed else R.string.level_goal_reached),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -333,6 +240,8 @@ private fun HomePreview() {
             onModeSelected = {},
             onLevelSelected = {},
             onStart = {},
+            daily = DailyChallenges.forDate(DailyChallenges.START)
+                ?.let { DailyUiState.Ready(it, owner = "", result = null) } ?: DailyUiState.Loading,
         )
     }
 }
